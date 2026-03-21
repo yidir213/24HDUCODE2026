@@ -1,4 +1,5 @@
 import requests
+import json
 
 USERNAME = "sudo-win" 
 PASSWORD = "m79JCCsNtGUhfnpfmcXR" 
@@ -87,4 +88,17 @@ def get_teamevent(token):
         return response.json() if response.status_code == 200 else None
     except requests.exceptions.RequestException as e:
         print(f"⚠️ Erreur réseau (Infos vaisseau): {e}")
+        return None
+
+def get_info_equipe(token):
+    url = f"{URL_API}/equipes/{TEAM_ID}"
+    headers = {'Authorization': f'Bearer {token}'}
+
+    response = requests.get(url, headers=headers)
+    if response.status_code == 200:
+        print("Response complète:", json.dumps(response.json(), indent=2))
+        return response.json()
+    else:
+        print("Erreur:", response.status_code)
+        print("Response complète:", response.text)
         return None
