@@ -9,4 +9,7 @@ if not token:
     exit()
 
 
-print(api.get_vaisseaux(token))
+var = api.get_vaisseaux(token)
+for i in var:
+    print('------------------')
+    print(i)
