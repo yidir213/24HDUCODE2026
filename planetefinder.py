@@ -12,13 +12,13 @@ if not token:
 
 #vaisseau = api.get_vaisseau(token, VAISSEAU_ID)
 #v_x, v_y = vaisseau['positionX'], vaisseau['positionY']
-v_x, v_y = 19,2
-dist = 0
+v_x, v_y = 40,50
+
+dist = 8
 
 var = api.get_map(token, f"{v_x-dist},{v_x+dist}",f"{v_y-dist},{v_y+dist}")
 
 for i in var:
-    if i['planete']['description'] !=  'Ce secteur est bien vide':
+    print(i)
 
-        print(i['planete'])
         
