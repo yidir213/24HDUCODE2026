@@ -25,12 +25,11 @@ def planete(x,y):
     dist = 0
 
     var = api.get_map(token, f"{v_x-dist},{v_x+dist}",f"{v_y-dist},{v_y+dist}")
-
-    return var['planete']['mineraiDisponible']
+    return var[0]['planete']['mineraiDisponible']
 
 def closest(x,y):
-    pass
-
+    var = get_planetes_minerais(token)
+    return var[0]
 
 print("🚀 Démarrage du Bot Mineur...")
 token = api.get_token()

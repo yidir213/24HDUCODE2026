@@ -6,8 +6,8 @@ import time
 VAISSEAU_ID = "2779b6b2-b403-40e4-ba79-c17fa10741f7" # On va utiliser ton Chasseur 1 pour miner !
 
 # La Mine
-MINE_X = 17
-MINE_Y = 5
+MINE_X = 13
+MINE_Y = 4
 
 # Ta Base pour déposer
 BASE_X = 17
@@ -17,6 +17,20 @@ BASE_Y = 2
 ETAT_ALLER_MINER = 0
 ETAT_RETOURNER_BASE = 1
 etat_actuel = ETAT_ALLER_MINER
+
+
+def planete(x,y):
+
+    v_x, v_y = 19,2
+    dist = 0
+
+    var = api.get_map(token, f"{v_x-dist},{v_x+dist}",f"{v_y-dist},{v_y+dist}")
+
+    return var[0]['planete']['mineraiDisponible']
+
+def closest(x,y):
+    var = get_planetes_minerais(token)
+    return var[0]
 
 print("🚀 Démarrage du Bot Mineur...")
 token = api.get_token()
@@ -67,6 +81,9 @@ while True:
     elif minerai_transport == 0 and etat_actuel == ETAT_RETOURNER_BASE:
         print("🔄 Soute vide ! Reprise du minage.")
         etat_actuel = ETAT_ALLER_MINER
+    
+    if planete(MINE_X,MINE_Y):
+        MINE_X,MINE_Y = closest() 
 
     # --- ACTIONS ---
     cible_x = MINE_X if etat_actuel == ETAT_ALLER_MINER else BASE_X
@@ -93,3 +110,4 @@ while True:
             if succes or "indisponible" in str(reponse).lower():
                 gerer_action(succes, reponse)
                 break
+
