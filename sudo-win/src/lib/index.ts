@@ -1,4 +1,11 @@
-export type Module = {};
+export type Module = {
+	paramModule: {
+		pointDeVie: number;
+		attaque: number;
+		nombreSlotsOccupes: number;
+		asset: string;
+	};
+};
 
 export type Planette = {
 	identifiant: string;
@@ -25,15 +32,12 @@ export type Ressource = {
 };
 
 export type Vaisseau = {
+	idVaisseau: string;
 	nom: string;
 	dateProchaineAction: string;
 	vitesse: string;
 	pointDeVie: number;
 	mineraiTransporte: number;
-};
-
-export type VaisseauDetail = Vaisseau & {
-	idVaisseau: string;
 	positionX: number;
 	positionY: number;
 	type: {
@@ -47,6 +51,7 @@ export type VaisseauDetail = Vaisseau & {
 		classeVaisseau: string;
 		description: string;
 	};
+	proprietaire: string;
 };
 
 export type Equipe = {
@@ -69,6 +74,7 @@ export type Tile = {
 	proprietaire: {
 		nom: string;
 	};
+	vaisseau?: Vaisseau;
 };
 
 export class Api {
@@ -103,7 +109,7 @@ export class Api {
 		return Api.request('GET', `equipes/${id}`);
 	}
 
-	static async get_equipe_vaisseaux(id: string): Promise<VaisseauDetail[]> {
+	static async get_equipe_vaisseaux(id: string): Promise<Vaisseau[]> {
 		return Api.request('GET', `equipes/${id}/vaisseaux`);
 	}
 
