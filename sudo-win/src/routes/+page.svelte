@@ -1,69 +1,104 @@
 <script lang="ts">
 	import { Api, type Tile, type VaisseauDetail } from '$lib';
+	import {
+		DropdownMenuTrigger,
+		DropdownMenu,
+		DropdownMenuContent
+	} from '$lib/components/ui/dropdown-menu';
+	import DropdownMenuLabel from '$lib/components/ui/dropdown-menu/dropdown-menu-label.svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 
-	const tile_map = new SvelteMap<string, Tile>();
-	const vaisseau_map = new SvelteMap<string, VaisseauDetail>();
+	type TileInfo = {
+		tile?: Tile;
+		vaisseau?: VaisseauDetail;
+	};
+
+	const tile_map = new SvelteMap<string, TileInfo>();
+
+	for (let x = 0; x < 58; x++) {
+		for (let y = 0; y < 58; y++) {
+			tile_map.set(`${x}:${y}`, {});
+		}
+	}
 
 	async function update_tiles() {
+		for (let x = 0; x < 58; x += 17) {
+			for (let y = 0; y < 58; y += 17) {
+				const tiles = await Api.get_map(x, x + 17, y, y + 17);
+
+				for (const tile of tiles) {
+					const current_tile = tile_map.get(`${tile.coord_x}:${tile.coord_y}`) as TileInfo;
+
+					current_tile.tile = tile;
+					current_tile.vaisseau = undefined;
+
+					tile_map.set(`${tile.coord_x}:${tile.coord_y}`, { ...current_tile });
+				}
+			}
+		}
+
 		const vaisseaux = await Api.get_equipe_vaisseaux(import.meta.env.VITE_TEAM_ID);
 
 		for (const vaisseau of vaisseaux) {
-			vaisseau_map.set(vaisseau.idVaisseau, vaisseau);
+			const current_tile = tile_map.get(`${vaisseau.positionX}:${vaisseau.positionY}`) as TileInfo;
 
-			const tiles = await Api.get_map(
-				vaisseau.positionX - 8,
-				vaisseau.positionX + 8,
-				vaisseau.positionY - 8,
-				vaisseau.positionY + 8
-			);
+			current_tile.vaisseau = vaisseau;
 
-			for (const tile of tiles) {
-				tile_map.set(`${tile.coord_x}:${tile.coord_y}`, tile);
-			}
+			tile_map.set(`${vaisseau.positionX}:${vaisseau.positionY}`, { ...current_tile });
 		}
 
 		setTimeout(update_tiles, 5000);
 	}
 
-	// update_tiles();
-
-	// async function update_vaiseaux() {
-	// 	const equipes = await Api.get_equipes();
-
-	// 	for (const equipe of equipes) {
-	// 		const vaisseaux = await Api.get_equipe_vaisseaux(equipe.idEquipe);
-
-	// 		console.log(vaisseaux);
-
-	// 		for (const vaisseau of vaisseaux) {
-	// 			vaisseau_map.set(vaisseau.idVaisseau, vaisseau);
-	// 		}
-	// 	}
-
-	// 	console.log(vaisseau_map);
-
-	// 	setTimeout(update_vaiseaux, 5000);
-	// }
-
-	// update_vaiseaux();
+	update_tiles();
 </script>
 
 <div class="relative">
 	{#each tile_map.values() as tile}
-		<img
-			class={['absolute h-8 w-8 border-none']}
-			style={`translate: ${tile.coord_x * 100}% ${tile.coord_y * 100}%;`}
-			src={`/assets_2d/planets/${tile.planete?.modelePlanete.typePlanete.toLowerCase()}/${tile.planete?.modelePlanete.biome.toLowerCase()}.svg`}
-			alt=""
-		/>
-	{/each}
-	{#each vaisseau_map.values() as vaisseau}
-		<img
-			class="absolute h-8 w-8 border-none"
-			style={`translate: ${vaisseau.positionX * 100}% ${vaisseau.positionY * 100}%;`}
-			src={`/assets_2d/vaisseaux_2D/${vaisseau.nom.toLowerCase().replaceAll('é', 'e').replaceAll(' ', '_').replaceAll('1', '2').replaceAll('0', '1')}.png`}
-			alt=""
-		/>
+		{#if tile.tile}
+			<DropdownMenu>
+				<DropdownMenuTrigger
+					class="absolute top-0 left-0 h-8 w-8"
+					style={`translate: ${tile.tile.coord_x * 100}% ${tile.tile.coord_y * 100}%;`}
+				>
+					<img
+						class="absolute top-0 left-0 h-full w-full border-none"
+						src={tile.tile.planete?.modelePlanete.typePlanete == 'CHAMPS_ASTEROIDES'
+							? '/assets_2d/planets/champ_asteroides/planet12.svg'
+							: `/assets_2d/planets/${tile.tile.planete?.modelePlanete.typePlanete.toLowerCase()}/${tile.tile.planete?.modelePlanete.biome.toLowerCase()}.svg`}
+						alt=""
+					/>
+					{#if tile.tile.proprietaire.nom}
+						<p class="absolute top-0 left-0 h-full w-full text-xs">
+							{tile.tile.proprietaire.nom}
+						</p>
+					{/if}
+					{#if tile.vaisseau}
+						<img
+							class="absolute top-0 left-0 h-full w-full border-none"
+							src={`/assets_2d/vaisseaux_2D/${tile.vaisseau.nom.toLowerCase().replaceAll('é', 'e').replaceAll(' ', '_').replaceAll('1', '2').replaceAll('0', '1')}.png`}
+							alt=""
+						/>
+					{/if}
+				</DropdownMenuTrigger>
+				<DropdownMenuContent class="w-md">
+					{#if tile.tile.planete}
+						{@const planete = tile.tile.planete}
+						<DropdownMenuLabel>{planete.identifiant}</DropdownMenuLabel>
+						<DropdownMenuLabel
+							>{planete.nom} : {planete.coord_x},{planete.coord_y}</DropdownMenuLabel
+						>
+						<DropdownMenuLabel>{planete.description}</DropdownMenuLabel>
+						<DropdownMenuLabel>Biome : {planete.modelePlanete.biome}</DropdownMenuLabel>
+						<DropdownMenuLabel>Type : {planete.modelePlanete.typePlanete}</DropdownMenuLabel>
+						<DropdownMenuLabel>Minerais disponible : {planete.mineraiDisponible}</DropdownMenuLabel>
+						<DropdownMenuLabel>Point de vie : {planete.pointDeVie}</DropdownMenuLabel>
+						<DropdownMenuLabel
+							>Slots de construction : {planete.slotsConstruction}</DropdownMenuLabel
+						>
+					{/if}
+				</DropdownMenuContent>
+			</DropdownMenu>
+		{/if}
 	{/each}
 </div>
