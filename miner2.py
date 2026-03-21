@@ -11,7 +11,7 @@ MINE_X = 0
 MINE_Y = 0
 
 # Ta Base pour déposer
-BASE_X = 17
+BASE_X = 6
 BASE_Y = 2
 
 # État du vaisseau
@@ -22,21 +22,20 @@ etat_actuel = ETAT_ALLER_MINER
 
 def empty(x,y):
 
-    v_x, v_y = 19,2
     dist = 0
 
-    var = api.get_map(token, f"{v_x-dist},{v_x+dist}",f"{v_y-dist},{v_y+dist}")
+    var = api.get_map(token, f"{x},{x}",f"{y},{y}")
     return var[0]['planete']['mineraiDisponible'] == 0 
 
 def closest():
-    v_x, v_y = 17,2
+    v_x, v_y = BASE_X,BASE_Y
     dist = 4
 
     var = api.get_map(token, f"{v_x-dist},{v_x+dist}",f"{v_y-dist},{v_y+dist}")
     mini = (0,0)
     for i in var:
         if i['planete']['mineraiDisponible'] != 0:
-            if max(abs(17 - i['planete']['coord_x']), abs(2 - i['planete']['coord_y'])) < max(abs(17 - mini[0]), abs(2 - mini[1])):
+            if max(abs(v_x - i['planete']['coord_x']), abs(v_y - i['planete']['coord_y'])) < max(abs(v_x - mini[0]), abs(v_y - mini[1])):
                 mini = i['planete']['coord_x'],i['planete']['coord_y']
     print(mini)
     return mini
