@@ -96,9 +96,6 @@ def get_info_equipe(token):
 
     response = requests.get(url, headers=headers)
     if response.status_code == 200:
-        print("Response complète:", json.dumps(response.json(), indent=2))
         return response.json()
     else:
-        print("Erreur:", response.status_code)
-        print("Response complète:", response.text)
         return None
