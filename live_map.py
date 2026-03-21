@@ -88,11 +88,20 @@ def fetch_data_loop():
                 planete = case.get("planete")
                 vaisseau = case.get("vaisseau")
                 
+                # IMPORTANT: l'API renvoie TOUJOURS un objet 'planete', même pour l'espace vide.
+                # Les cases vides ont description = "Ce secteur est bien vide"
+                is_real_planet = False
                 if planete:
+                    desc = planete.get("description", "")
+                    if desc != "Ce secteur est bien vide":
+                        is_real_planet = True
+                
+                if is_real_planet:
                     p_id = planet_owners.get(pKey)
                     if not p_id:
                         prop = case.get("proprietaire")
-                        p_id = prop.get("idEquipe") if isinstance(prop, dict) else prop
+                        if prop:
+                            p_id = prop.get("idEquipe") if isinstance(prop, dict) else prop
                     
                     nom = "Aucun (Neutre)"
                     coul = "#888888"
@@ -377,7 +386,7 @@ class MapHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 if __name__ == '__main__':
-    PORT = 8333
+    PORT = 8334
     print("📡 Démarrage du moteur de fond (Backend Map Engine avec Scores)...")
     threading.Thread(target=fetch_data_loop, daemon=True).start()
     
@@ -386,8 +395,8 @@ if __name__ == '__main__':
     
     print(f"🚀 Serveur LIVE démarré sur http://localhost:{PORT}")
     print("Ferme ce terminal avec Ctrl+C pour arrêter le radar en direct.")
-    # On essaye de ne pas spammer d'onglets, l'utilisateur a déjà la page ouverte normallement.
-    # webbrowser.open(f"http://localhost:{PORT}")
+    webbrowser.open(f"http://localhost:{PORT}")
     
+    socketserver.TCPServer.allow_reuse_address = True
     with socketserver.TCPServer(("", PORT), MapHandler) as httpd:
         httpd.serve_forever()
