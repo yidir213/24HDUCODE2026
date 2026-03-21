@@ -9,7 +9,7 @@ import api
 import os
 
 URL_API = "http://37.187.156.222:8080"
-latest_data = {"planetes": {}, "vaisseaux": [], "couleurs": {}}
+latest_data = {"planetes": {}, "vaisseaux": [], "couleurs": {}, "leaderboard": []}
 
 def fetch_data_loop():
     global latest_data
@@ -22,17 +22,48 @@ def fetch_data_loop():
             eq_resp = requests.get(f"{URL_API}/equipes", headers=headers, timeout=5)
             equipes = eq_resp.json() if eq_resp.status_code == 200 else []
             
-            # Colors
+            # Colors & Stats computation
             colors = ["#FF5733", "#33FF57", "#3357FF", "#FF33F5", "#F5FF33", "#33FFF5", "#FFA833", "#A833FF", "#FF3333", "#33FFA8", "#FFFFFF"]
             equipes_dict = {}
             planet_owners = {}
+            leaderboard_data = []
+            
             for i, e in enumerate(equipes):
                 e_id = e.get("idEquipe")
-                equipes_dict[e_id] = {"nom": e.get("nom", "Inconnu"), "couleur": colors[i % len(colors)]}
+                nom_equipe = e.get("nom", "Inconnu")
+                coul = colors[i % len(colors)]
+                
+                equipes_dict[e_id] = {"nom": nom_equipe, "couleur": coul}
+                
+                # Fetch planet ownership
                 for p in e.get("planetes", []):
                     px, py = p.get('coord_x'), p.get('coord_y')
                     if px is not None and py is not None:
                         planet_owners[f"{px}-{py}"] = e_id
+                        
+                # Extract Stats
+                points = 0
+                credits = 0
+                vaisseaux_compte = 0
+                for r_data in e.get('ressources', []):
+                    r_nom = r_data.get('ressource', {}).get('nom')
+                    if r_nom == 'POINT':
+                        points = r_data.get('quantite', 0)
+                    elif r_nom == 'CREDIT':
+                        credits = r_data.get('quantite', 0)
+                    elif r_nom == 'VAISSEAU':
+                        vaisseaux_compte = r_data.get('quantite', 0)
+                        
+                leaderboard_data.append({
+                    "nom": nom_equipe,
+                    "points": points,
+                    "credits": credits,
+                    "vaisseaux": vaisseaux_compte,
+                    "couleur": coul
+                })
+            
+            # Sort leaderboard
+            leaderboard_data.sort(key=lambda x: x["points"], reverse=True)
             
             # Fetch Map
             full_cases = []
@@ -92,7 +123,8 @@ def fetch_data_loop():
             latest_data = {
                 "planetes": planetes_data,
                 "vaisseaux": vaisseaux_data,
-                "couleurs": equipes_dict
+                "couleurs": equipes_dict,
+                "leaderboard": leaderboard_data
             }
         except Exception as e:
             pass # Silently handle intermittent errors during updates
@@ -111,30 +143,100 @@ html_template = """
         body { background-color: #0b0c10; color: #c5c6c7; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 20px;}
         h1 { color: #66fcf1; margin-bottom: 5px;}
         #status { color: #45a29e; margin-bottom: 15px; font-weight: bold;}
+        
+        .dashboard {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            justify-content: center;
+            width: 100%;
+            max-width: 1600px;
+        }
+        
+        .map-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
         .map-container { display: grid; grid-template-columns: repeat(58, 15px); grid-template-rows: repeat(58, 15px); gap: 1px; background-color: #1f2833; padding: 10px; border-radius: 8px; position: relative; box-shadow: 0 0 20px rgba(102, 252, 241, 0.2); }
         .cell { width: 15px; height: 15px; background-color: #2b3540; position: relative; cursor: crosshair; transition: background-color 0.2s;}
         .cell:hover { background-color: #45a29e; }
         .planet { width: 100%; height: 100%; border-radius: 50%; box-sizing: border-box; box-shadow: inset -2px -2px 5px rgba(0,0,0,0.5);}
         .asteroid { width: 100%; height: 100%; border-radius: 20%; background-color: #A9A9A9; border: 1px solid #FFF;}
         .ship { position: absolute; top: -5px; left: -5px; width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 12px solid white; z-index: 10; pointer-events: none; filter: drop-shadow(0px 2px 2px rgba(0,0,0,0.8)); }
+        
         .tooltip { position: absolute; background: rgba(11, 12, 16, 0.95); border: 1px solid #66fcf1; padding: 12px; border-radius: 5px; color: white; display: none; z-index: 100; pointer-events: none; font-size: 13px; white-space: nowrap; box-shadow: 0 4px 8px rgba(0,0,0,0.5); line-height: 1.4;}
+        
+        .leaderboard {
+            background-color: #1f2833;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(102, 252, 241, 0.2);
+            min-width: 400px;
+        }
+        .leaderboard h2 {
+            color: #66fcf1;
+            margin-top: 0;
+            text-align: center;
+            border-bottom: 1px solid #45a29e;
+            padding-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #c5c6c7;
+        }
+        th, td {
+            padding: 10px 5px;
+            text-align: left;
+            border-bottom: 1px solid #2b3540;
+        }
+        th { color: #45a29e; }
+        .team-name { display: flex; align-items: center; gap: 8px; font-weight: bold; }
+        
         .legend { display: flex; flex-wrap: wrap; max-width: 900px; margin-top: 20px; gap: 15px; justify-content: center;}
         .legend-item { display: flex; align-items: center; gap: 5px; font-size: 14px;}
         .color-box { width: 15px; height: 15px; border-radius: 50%; box-shadow: inset -1px -1px 2px rgba(0,0,0,0.5);}
     </style>
 </head>
 <body>
-    <h1>🚀 Radar Central : Live Map</h1>
+    <h1>🚀 Monitor Galactique Live</h1>
     <div id="status">🔴 Initialisation du radar...</div>
-    <div class="map-container" id="grid"></div>
+    
+    <div class="dashboard">
+        <!-- Carte -->
+        <div class="map-section">
+            <div class="map-container" id="grid"></div>
+            <div class="legend" id="legend"></div>
+        </div>
+        
+        <!-- Classement -->
+        <div class="leaderboard">
+            <h2>🏆 Classement Live</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Équipe</th>
+                        <th>Points</th>
+                        <th>Crédits</th>
+                        <th>Vaisseaux</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                    <tr><td colspan="4" style="text-align:center;">Chargement...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
     <div class="tooltip" id="tooltip"></div>
-    <h2>Factions Reconnues</h2>
-    <div class="legend" id="legend"></div>
     
     <script>
         const grid = document.getElementById('grid');
         const tooltip = document.getElementById('tooltip');
         const legend = document.getElementById('legend');
+        const leaderboardBody = document.getElementById('leaderboard-body');
         
         const cells = {};
         for (let y = 0; y < 58; y++) {
@@ -162,10 +264,31 @@ html_template = """
                 const res = await fetch('/api/data');
                 const data = await res.json();
                 
-                if(Object.keys(data.couleurs).length === 0) return; // Wait for initial data
+                if(!data.leaderboard || data.leaderboard.length === 0) return; // Wait for initial data
                 
-                document.getElementById('status').innerText = "🟢 Connecté - " + new Date().toLocaleTimeString();
+                document.getElementById('status').innerText = "🟢 Connecté - dernière MAJ : " + new Date().toLocaleTimeString();
                 
+                // Mettre à jour le classement
+                leaderboardBody.innerHTML = '';
+                data.leaderboard.forEach(team => {
+                    const tr = document.createElement('tr');
+                    const isUs = team.nom.includes('Sudo Win');
+                    if (isUs) tr.style.backgroundColor = 'rgba(69, 162, 158, 0.2)';
+                    
+                    tr.innerHTML = `
+                        <td>
+                            <div class="team-name">
+                                <div class="color-box" style="background:${team.couleur}; width:12px; height:12px; border-radius:3px;"></div>
+                                ${team.nom}
+                            </div>
+                        </td>
+                        <td style="font-weight:bold; color:white;">${team.points}</td>
+                        <td style="color:#f5d033; font-weight:bold;">💰 ${team.credits}</td>
+                        <td>🚀 ${team.vaisseaux}</td>
+                    `;
+                    leaderboardBody.appendChild(tr);
+                });
+
                 // Mettre à jour la légende
                 legend.innerHTML = '';
                 for (const [id, e] of Object.entries(data.couleurs)) {
@@ -255,15 +378,16 @@ class MapHandler(http.server.SimpleHTTPRequestHandler):
 
 if __name__ == '__main__':
     PORT = 8333
-    print("📡 Démarrage du moteur de fond (Backend Map Engine)...")
+    print("📡 Démarrage du moteur de fond (Backend Map Engine avec Scores)...")
     threading.Thread(target=fetch_data_loop, daemon=True).start()
     
-    print("⏳ Attente du premier scan de la galaxie...")
-    time.sleep(5) # Laisser le temps de remplir latest_data un peu
+    print("⏳ Attente du premier scan de la galaxie (5-10 secondes)...")
+    time.sleep(5) 
     
     print(f"🚀 Serveur LIVE démarré sur http://localhost:{PORT}")
     print("Ferme ce terminal avec Ctrl+C pour arrêter le radar en direct.")
-    webbrowser.open(f"http://localhost:{PORT}")
+    # On essaye de ne pas spammer d'onglets, l'utilisateur a déjà la page ouverte normallement.
+    # webbrowser.open(f"http://localhost:{PORT}")
     
     with socketserver.TCPServer(("", PORT), MapHandler) as httpd:
         httpd.serve_forever()
