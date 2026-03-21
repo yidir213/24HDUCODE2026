@@ -1,79 +1,119 @@
 import api
+import navigation
 import time
 
 # --- CONFIGURATION ---
-# Mets l'ID de ton Vaisseau 1 (le Chasseur léger 1)
-VAISSEAU_ID = "7c20d020-a9db-4625-bd74-d8e8e7dc2ca4" 
-
-import navigation # 🚀 TON SYSTÈME DE NAVIGATION INTELLIGENT
-
+VAISSEAU_ID = "217a0f90-e8c8-4c76-8d37-6d8c11d4081f"
 
 CIBLES = [
-    
-    {"nom": "Cristophsis F", "x": 20, "y": 6}
+    {"nom": "yahya 6", "x": 6, "y": 6},
 ]
 
+# --- INITIALISATION ---
 token = api.get_token()
 print("⚔️ DÉMARRAGE DU BOMBARDEMENT INTELLIGENT ⚔️")
 
-for cible in CIBLES:
-    print(f"\n🚀 NOUVELLE CIBLE : {cible['nom']} en ({cible['x']}, {cible['y']})")
-    
-    while True:
-        v = api.get_vaisseau(token, VAISSEAU_ID)
-        if not v:
-            time.sleep(5); continue
-            
-        curr_x, curr_y = v['positionX'], v['positionY']
-        
-        # 1. SI ON EST À PORTÉE (Adjacents) -> ON ATTAQUE !
-        if navigation.est_adjacent(curr_x, curr_y, cible['x'], cible['y']):
-            print(f"🎯 À portée de {cible['nom']} ! Feu (ATTAQUER)...")
-            success, resp = api.envoyer_ordre(token, VAISSEAU_ID, "CONQUERIR", cible['x'], cible['y'])
-            
-            if success:
-                print("💥 Frappe réussie ! Les défenses faiblissent. (Recharge : 15s)")
-                time.sleep(15)
-                continue 
-            else:
-                resp_str = str(resp).lower()
-                if "indisponible" in resp_str or "30" in resp_str:
-                    print("⏳ Armes en refroidissement...")
-                    time.sleep(15)
-                    continue
-                else:
-                    # Si l'attaque échoue (les PV sont à 0), on passe à l'abordage !
-                    print(f"⚠️ Défenses détruites ! Tentative de CAPTURE (CONQUERIR)...")
-                    s_conq, r_conq = api.envoyer_ordre(token, VAISSEAU_ID, "CONQUERIR", cible['x'], cible['y'])
-                    
-                    if s_conq:
-                        print(f"🏆 VICTOIRE ! {cible['nom']} est à nous (+500 pts) !")
-                        time.sleep(15)
-                        break # On passe à la planète suivante dans la liste !
-                    else:
-                        print(f"❌ Échec de la capture : {r_conq}")
-                        time.sleep(15)
-                        break 
 
-        # 2. SINON, NAVIGATION INTELLIGENTE VERS LA CIBLE
+# --- FONCTIONS UTILITAIRES ---
+
+def get_position_vaisseau():
+    v = api.get_vaisseau(token, VAISSEAU_ID)
+    if not v:
+        time.sleep(5)
+        return None
+    return v['positionX'], v['positionY']
+
+
+def scanner_pv(cible):
+    print(f"📡 Scan radar de {cible['nom']}...")
+    x_str = f"{cible['x']},{cible['x']}"
+    y_str = f"{cible['y']},{cible['y']}"
+
+    try:
+        map_data = api.get_map(token, x_str, y_str)
+        for case in map_data:
+            if 'planete' in case and case['planete']['description'] != 'Ce secteur est bien vide':
+                return case['planete'].get('pointDeVie', 0)
+    except Exception as e:
+        print(f"⚠️ Radar brouillé : {e}")
+
+    return 0
+
+
+def attaquer(cible):
+    print("🎯 Feu ! (ATTAQUER)")
+    success, resp = api.envoyer_ordre(token, VAISSEAU_ID, "ATTAQUER", cible['x'], cible['y'])
+
+    if success:
+        print("💥 Frappe réussie !")
+    else:
+        if "indisponible" in str(resp).lower() or "30" in str(resp):
+            print("⏳ Armes en cooldown...")
         else:
-            # On utilise ton super algorithme pour trouver le meilleur chemin !
-            meilleurs_voisins = navigation.obtenir_voisins_possibles(curr_x, curr_y, cible['x'], cible['y'])
-            
-            for next_x, next_y in meilleurs_voisins:
-                print(f"🛰️ Mouvement vers ({next_x}, {next_y})...")
-                success, resp = api.envoyer_ordre(token, VAISSEAU_ID, "DEPLACEMENT", next_x, next_y)
-                
-                resp_str = str(resp).lower()
-                
-                # Si ça marche, ou si on est juste en cooldown sur le bon chemin
-                if success or "indisponible" in resp_str:
-                    if success:
-                        print("✅ Déplacement réussi.")
-                    else:
-                        print("⏳ Cooldown actif.")
-                    time.sleep(15)
-                    break # On sort de la boucle des voisins, on attend le prochain tour
+            print(f"⚠️ Erreur attaque : {resp}")
+
+    time.sleep(15)
+
+
+def conquerir(cible):
+    print("🏴 Tentative de capture (CONQUERIR)...")
+    success, resp = api.envoyer_ordre(token, VAISSEAU_ID, "CONQUERIR", cible['x'], cible['y'])
+
+    if success:
+        print(f"🏆 {cible['nom']} capturée ! (+500 pts)")
+        time.sleep(15)
+        return True
+    else:
+        print(f"❌ Échec : {resp}")
+        time.sleep(15)
+        return "indisponible" in str(resp).lower()
+
+
+def deplacer_vers_cible(curr_x, curr_y, cible):
+    voisins = navigation.obtenir_voisins_possibles(curr_x, curr_y, cible['x'], cible['y'])
+
+    for next_x, next_y in voisins:
+        print(f"🛰️ Déplacement vers ({next_x}, {next_y})...")
+        success, resp = api.envoyer_ordre(token, VAISSEAU_ID, "DEPLACEMENT", next_x, next_y)
+
+        if success:
+            print("✅ Déplacement réussi.")
+            time.sleep(15)
+            return
+
+        if "indisponible" in str(resp).lower():
+            print("⏳ Cooldown actif.")
+            time.sleep(15)
+            return
+
+        print(f"🧱 Obstacle en ({next_x}, {next_y})")
+
+
+# --- BOUCLE PRINCIPALE ---
+
+for cible in CIBLES:
+    print(f"\n🚀 CIBLE : {cible['nom']} ({cible['x']}, {cible['y']})")
+
+    while True:
+        pos = get_position_vaisseau()
+        if not pos:
+            continue
+
+        curr_x, curr_y = pos
+
+        # --- SI À PORTÉE ---
+        if navigation.est_adjacent(curr_x, curr_y, cible['x'], cible['y']):
+            pv = scanner_pv(cible)
+            print(f"❤️ PV actuels : {pv}")
+
+            if pv > 0:
+                attaquer(cible)
+            else:
+                if conquerir(cible):
+                    break  # planète capturée → suivante
                 else:
-                    print(f"🧱 Obstacle en ({next_x}, {next_y}), on essaie une autre route...")
-                    # Pas de sleep ici, on essaie immédiatement la case suivante !
+                    break  # erreur non cooldown → on passe
+
+        # --- SINON SE DÉPLACER ---
+        else:
+            deplacer_vers_cible(curr_x, curr_y, cible)
