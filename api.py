@@ -10,23 +10,32 @@ URL_API = "http://37.187.156.222:8080"
 
 def get_token():
     payload = {'client_id': 'vaissals-backend', 'username': USERNAME, 'password': PASSWORD, 'grant_type': 'password'}
-    response = requests.post(URL_AUTH, data=payload, headers={'Content-Type': 'application/x-www-form-urlencoded'})
-    return response.json()['access_token'] if response.status_code == 200 else None
+    try:
+        response = requests.post(URL_AUTH, data=payload, headers={'Content-Type': 'application/x-www-form-urlencoded'}, timeout=10)
+        return response.json()['access_token'] if response.status_code == 200 else None
+    except requests.exceptions.RequestException as e:
+        print(f"⚠️ Erreur réseau (Auth): {e}")
+        return None
 
 def get_vaisseau(token, vaisseau_id):
     url = f"{URL_API}/equipes/{TEAM_ID}/vaisseaux/{vaisseau_id}"
-    response = requests.get(url, headers={'Authorization': f'Bearer {token}'})
-    return response.json() if response.status_code == 200 else None
+    try:
+        response = requests.get(url, headers={'Authorization': f'Bearer {token}'}, timeout=10)
+        return response.json() if response.status_code == 200 else None
+    except requests.exceptions.RequestException as e:
+        print(f"⚠️ Erreur réseau (Infos vaisseau): {e}")
+        return None
 
 def envoyer_ordre(token, vaisseau_id, action, x, y):
     url = f"{URL_API}/equipes/{TEAM_ID}/vaisseaux/{vaisseau_id}/demander-action"
     payload = {"action": action, "coord_x": x, "coord_y": y}
-    response = requests.post(url, headers={'Authorization': f'Bearer {token}'}, json=payload)
-    
-    # On sécurise la lecture : si le serveur renvoie 200 mais avec un corps vide, on ne plante pas !
     try:
-        donnees = response.json()
-    except requests.exceptions.JSONDecodeError:
-        donnees = response.text # Récupère le texte brut si le JSON est invalide ou vide
-
-    return response.status_code == 200, donnees
+        response = requests.post(url, headers={'Authorization': f'Bearer {token}'}, json=payload, timeout=10)
+        try:
+            donnees = response.json()
+        except requests.exceptions.JSONDecodeError:
+            donnees = response.text
+        return response.status_code == 200, donnees
+    except requests.exceptions.RequestException as e:
+        print(f"⚠️ Erreur réseau (Envoi d'ordre): {e}")
+        return False, f"Erreur réseau: {e}"

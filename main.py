@@ -55,8 +55,8 @@ while True:
         else:
             reponse_str = str(reponse).lower()
             if "indisponible" in reponse_str or "disponibilit" in reponse_str or "30" in reponse_str:
-                print("⏳ Moteurs en recharge. On patiente 10 secondes...")
-                time.sleep(10)
+                print("⏳ Moteurs en recharge. On patiente 70 secondes...")
+                time.sleep(70)
                 deplacement_reussi = True 
                 break 
             elif "obstacle" in reponse_str or "inaccessible" in reponse_str:
@@ -64,7 +64,7 @@ while True:
                 continue 
             else:
                 print("❌ Erreur inattendue :", reponse)
-                time.sleep(5)
+                time.sleep(10)
                 break
 
     if not deplacement_reussi:
