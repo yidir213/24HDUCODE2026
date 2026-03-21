@@ -12,5 +12,5 @@ if not token:
 print("=== Ressources ===")
 for r in api.get_info_equipe(token)['ressources']:
     nom = r['ressource']['nom']
-    quantite = r['quantite']
+    quantite = r['quantite'] 
     print(f"{nom}: {quantite}")

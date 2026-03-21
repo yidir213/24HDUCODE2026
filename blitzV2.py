@@ -6,7 +6,10 @@ import time
 VAISSEAU_ID = "217a0f90-e8c8-4c76-8d37-6d8c11d4081f"
 
 CIBLES = [
-    {"nom": "yahya 6", "x": 6, "y": 6},
+     {"nom": "yahya 6", "x": 33, "y":29},
+      {"nom": "yahya 6", "x": 35, "y":29},
+       {"nom": "yahya 6", "x": 35, "y":30},
+        {"nom": "yahya 6", "x": 34, "y":31},
 ]
 
 # --- INITIALISATION ---

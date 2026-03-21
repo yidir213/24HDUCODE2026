@@ -3,9 +3,9 @@ import navigation
 import time
 
 # --- CONFIGURATION ---
-VAISSEAU_ID = "ccad5233-32ee-4506-b113-8fa455652781" # Ton vaisseau
-CIBLE_X = 11
-CIBLE_Y = 3
+VAISSEAU_ID = "c9d2d34f1-c5de-4d9d-ac91-376535e7cdf5" # Ton vaisseau
+CIBLE_X = 3
+CIBLE_Y = 8
 
 token = api.get_token()
 print(f"🎯 MISSION ASSASSINAT : Cible verrouillée en ({CIBLE_X}, {CIBLE_Y}) 🎯")

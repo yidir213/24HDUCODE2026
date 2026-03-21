@@ -25,6 +25,7 @@ def fetch_data_loop():
             # Colors & Stats computation
             colors = ["#FF5733", "#33FF57", "#3357FF", "#FF33F5", "#F5FF33", "#33FFF5", "#FFA833", "#A833FF", "#FF3333", "#33FFA8", "#FFFFFF"]
             equipes_dict = {}
+            equipe_by_name = {}  # nom equipe -> couleur (pour matcher avec proprietaire.nom)
             planet_owners = {}
             leaderboard_data = []
             
@@ -34,6 +35,7 @@ def fetch_data_loop():
                 coul = colors[i % len(colors)]
                 
                 equipes_dict[e_id] = {"nom": nom_equipe, "couleur": coul}
+                equipe_by_name[nom_equipe] = coul
                 
                 # Fetch planet ownership
                 for p in e.get("planetes", []):
@@ -88,35 +90,56 @@ def fetch_data_loop():
                 planete = case.get("planete")
                 vaisseau = case.get("vaisseau")
                 
+                # IMPORTANT: l'API renvoie TOUJOURS un objet 'planete', même pour l'espace vide.
+                # Les cases vides ont description = "Ce secteur est bien vide"
+                is_real_planet = False
                 if planete:
-                    p_id = planet_owners.get(pKey)
-                    if not p_id:
-                        prop = case.get("proprietaire")
-                        p_id = prop.get("idEquipe") if isinstance(prop, dict) else prop
-                    
-                    nom = "Aucun (Neutre)"
+                    desc = planete.get("description", "")
+                    if desc != "Ce secteur est bien vide":
+                        is_real_planet = True
+                
+                if is_real_planet:
+                    # L'API map renvoie le proprietaire avec un champ 'nom' (pas d'idEquipe)
+                    prop = case.get("proprietaire")
+                    proprio_nom = "Aucun (Neutre)"
                     coul = "#888888"
-                    if p_id and p_id in equipes_dict:
-                        nom = equipes_dict[p_id]["nom"]
-                        coul = equipes_dict[p_id]["couleur"]
+                    
+                    if prop and isinstance(prop, dict):
+                        p_name = prop.get("nom")
+                        if p_name and p_name in equipe_by_name:
+                            proprio_nom = p_name
+                            coul = equipe_by_name[p_name]
                         
                     planetes_data[pKey] = {
-                        "nom": planete.get("nom", "Planète"), "equipe": nom, "couleur": coul,
+                        "nom": planete.get("nom", "Planète"), "equipe": proprio_nom, "couleur": coul,
                         "minerai": planete.get("mineraiDisponible", 0), "pv": planete.get("pointDeVie", 0),
                         "type": planete.get("typePlanete", "INCONNU")
                     }
                 
                 if vaisseau:
                     prop = vaisseau.get("proprietaire")
-                    p_id = prop.get("idEquipe") if isinstance(prop, dict) else prop
-                    nom = "Équipe Inconnue / PNJs"
-                    coul = "#FFFFFF"
-                    if p_id and p_id in equipes_dict:
-                        nom = equipes_dict[p_id]["nom"]
-                        coul = equipes_dict[p_id]["couleur"]
+                    v_nom = "PNJs"
+                    v_coul = "#FFFFFF"
+                    if prop and isinstance(prop, dict):
+                        # Essayer par nom d'abord (comme les planètes)
+                        v_name = prop.get("nom")
+                        if v_name and v_name in equipe_by_name:
+                            v_nom = v_name
+                            v_coul = equipe_by_name[v_name]
+                        else:
+                            # Fallback: essayer par idEquipe
+                            v_id = prop.get("idEquipe")
+                            if v_id and v_id in equipes_dict:
+                                v_nom = equipes_dict[v_id]["nom"]
+                                v_coul = equipes_dict[v_id]["couleur"]
+                    elif isinstance(prop, str):
+                        v_id = prop
+                        if v_id and v_id in equipes_dict:
+                            v_nom = equipes_dict[v_id]["nom"]
+                            v_coul = equipes_dict[v_id]["couleur"]
                         
                     vaisseaux_data.append({
-                        "nom": vaisseau.get("nom", "V"), "equipe": nom, "couleur": coul,
+                        "nom": vaisseau.get("nom", "V"), "equipe": v_nom, "couleur": v_coul,
                         "x": x, "y": y, "minerai": vaisseau.get("mineraiTransporte", 0)
                     })
                     
@@ -140,64 +163,152 @@ html_template = """
     <meta charset="UTF-8">
     <title>Live Monitor Galactique - 24H du Code</title>
     <style>
-        body { background-color: #0b0c10; color: #c5c6c7; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 20px;}
-        h1 { color: #66fcf1; margin-bottom: 5px;}
-        #status { color: #45a29e; margin-bottom: 15px; font-weight: bold;}
+        * { box-sizing: border-box; }
+        body { background-color: #0b0c10; color: #c5c6c7; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 10px; overflow: hidden; height: 100vh; }
+        h1 { color: #66fcf1; margin: 5px 0; font-size: 22px;}
+        #status { color: #45a29e; margin-bottom: 8px; font-weight: bold; font-size: 13px;}
         
         .dashboard {
             display: flex;
-            gap: 30px;
+            gap: 15px;
             align-items: flex-start;
             justify-content: center;
             width: 100%;
-            max-width: 1600px;
+            flex: 1;
+            overflow: hidden;
         }
         
         .map-section {
             display: flex;
             flex-direction: column;
             align-items: center;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
         }
         
-        .map-container { display: grid; grid-template-columns: repeat(58, 15px); grid-template-rows: repeat(58, 15px); gap: 1px; background-color: #1f2833; padding: 10px; border-radius: 8px; position: relative; box-shadow: 0 0 20px rgba(102, 252, 241, 0.2); }
-        .cell { width: 15px; height: 15px; background-color: #2b3540; position: relative; cursor: crosshair; transition: background-color 0.2s;}
-        .cell:hover { background-color: #45a29e; }
-        .planet { width: 100%; height: 100%; border-radius: 50%; box-sizing: border-box; box-shadow: inset -2px -2px 5px rgba(0,0,0,0.5);}
-        .asteroid { width: 100%; height: 100%; border-radius: 20%; background-color: #A9A9A9; border: 1px solid #FFF;}
-        .ship { position: absolute; top: -5px; left: -5px; width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 12px solid white; z-index: 10; pointer-events: none; filter: drop-shadow(0px 2px 2px rgba(0,0,0,0.8)); }
+        #zoom-info { color: #45a29e; font-size: 12px; margin: 5px 0; }
         
-        .tooltip { position: absolute; background: rgba(11, 12, 16, 0.95); border: 1px solid #66fcf1; padding: 12px; border-radius: 5px; color: white; display: none; z-index: 100; pointer-events: none; font-size: 13px; white-space: nowrap; box-shadow: 0 4px 8px rgba(0,0,0,0.5); line-height: 1.4;}
-        
-        .leaderboard {
-            background-color: #1f2833;
-            padding: 20px;
+        .map-viewport {
+            overflow: hidden;
+            cursor: grab;
+            border: 2px solid #1f2833;
             border-radius: 8px;
-            box-shadow: 0 0 20px rgba(102, 252, 241, 0.2);
-            min-width: 400px;
+            width: 100%;
+            flex: 1;
+            position: relative;
+        }
+        .map-viewport:active { cursor: grabbing; }
+        
+        .map-container { 
+            display: grid; 
+            grid-template-columns: repeat(58, 16px); 
+            grid-template-rows: repeat(58, 16px); 
+            gap: 1px; 
+            background-color: #0d1117; 
+            padding: 5px; 
+            transform-origin: 0 0;
+            transition: transform 0.1s ease-out;
+        }
+        .cell { width: 16px; height: 16px; background-color: #161b22; position: relative; cursor: crosshair; }
+        .cell:hover { outline: 2px solid #66fcf1; z-index: 5; }
+        
+        /* Planètes colorées par équipe */
+        .planet { 
+            width: 14px; height: 14px; 
+            border-radius: 50%; 
+            position: absolute; top: 1px; left: 1px;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        .planet-neutral {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            position: absolute; top: 3px; left: 3px;
+            background: #555;
+            border: 1px solid #888;
+        }
+        
+        /* Astéroïdes : carrés dorés avec animation */
+        .asteroid { 
+            width: 12px; height: 12px; 
+            position: absolute; top: 2px; left: 2px;
+            background: linear-gradient(135deg, #FFD700, #FFA500); 
+            border: 1px solid #FFE066;
+            border-radius: 3px;
+            animation: pulse-asteroid 2s infinite;
+        }
+        @keyframes pulse-asteroid {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.15); }
+        }
+        
+        /* Vaisseaux */
+        .ship { 
+            position: absolute; top: -3px; left: 1px; 
+            width: 0; height: 0; 
+            border-left: 7px solid transparent; 
+            border-right: 7px solid transparent; 
+            border-bottom: 11px solid white; 
+            z-index: 10; pointer-events: none; 
+            filter: drop-shadow(0px 1px 3px rgba(255,255,255,0.6)); 
+        }
+        
+        .tooltip { 
+            position: fixed; 
+            background: rgba(11, 12, 16, 0.97); 
+            border: 1px solid #66fcf1; 
+            padding: 12px; border-radius: 8px; 
+            color: white; display: none; z-index: 1000; 
+            pointer-events: none; font-size: 13px; 
+            white-space: nowrap; 
+            box-shadow: 0 8px 32px rgba(0,0,0,0.8); 
+            line-height: 1.5;
+            max-width: 350px;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 380px;
+            min-width: 380px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: calc(100vh - 80px);
+            overflow-y: auto;
+        }
+        .leaderboard {
+            background-color: #161b22;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #30363d;
         }
         .leaderboard h2 {
             color: #66fcf1;
-            margin-top: 0;
+            margin: 0 0 10px 0;
+            font-size: 16px;
             text-align: center;
-            border-bottom: 1px solid #45a29e;
-            padding-bottom: 10px;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 8px;
         }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            color: #c5c6c7;
-        }
-        th, td {
-            padding: 10px 5px;
-            text-align: left;
-            border-bottom: 1px solid #2b3540;
-        }
-        th { color: #45a29e; }
-        .team-name { display: flex; align-items: center; gap: 8px; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; color: #c5c6c7; font-size: 13px; }
+        th, td { padding: 8px 4px; text-align: left; border-bottom: 1px solid #21262d; }
+        th { color: #45a29e; font-size: 11px; text-transform: uppercase; }
+        .team-name { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+        .team-color-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .us-row { background-color: rgba(102, 252, 241, 0.08); }
         
-        .legend { display: flex; flex-wrap: wrap; max-width: 900px; margin-top: 20px; gap: 15px; justify-content: center;}
-        .legend-item { display: flex; align-items: center; gap: 5px; font-size: 14px;}
-        .color-box { width: 15px; height: 15px; border-radius: 50%; box-shadow: inset -1px -1px 2px rgba(0,0,0,0.5);}
+        .legend-box {
+            background-color: #161b22;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+        }
+        .legend-box h3 { color: #66fcf1; margin: 0 0 8px 0; font-size: 14px; }
+        .legend { display: flex; flex-wrap: wrap; gap: 8px; }
+        .legend-item { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+        .legend-icon { width: 12px; height: 12px; border-radius: 50%; }
+        .legend-icon-asteroid { width: 12px; height: 12px; border-radius: 3px; background: linear-gradient(135deg, #FFD700, #FFA500); border: 1px solid #FFE066; }
+        .legend-icon-ship { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid #ccc; }
     </style>
 </head>
 <body>
@@ -207,26 +318,27 @@ html_template = """
     <div class="dashboard">
         <!-- Carte -->
         <div class="map-section">
-            <div class="map-container" id="grid"></div>
-            <div class="legend" id="legend"></div>
+            <div id="zoom-info">Zoom: 100% | Molette pour zoomer, Clic+Drag pour déplacer</div>
+            <div class="map-viewport" id="viewport">
+                <div class="map-container" id="grid"></div>
+            </div>
         </div>
         
-        <!-- Classement -->
-        <div class="leaderboard">
-            <h2>🏆 Classement Live</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Équipe</th>
-                        <th>Points</th>
-                        <th>Crédits</th>
-                        <th>Vaisseaux</th>
-                    </tr>
-                </thead>
-                <tbody id="leaderboard-body">
-                    <tr><td colspan="4" style="text-align:center;">Chargement...</td></tr>
-                </tbody>
-            </table>
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="leaderboard">
+                <h2>🏆 Classement Live</h2>
+                <table>
+                    <thead><tr><th>Équipe</th><th>Points</th><th>Crédits</th><th>🚀</th></tr></thead>
+                    <tbody id="leaderboard-body">
+                        <tr><td colspan="4" style="text-align:center;">Chargement...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="legend-box">
+                <h3>Légende</h3>
+                <div class="legend" id="legend"></div>
+            </div>
         </div>
     </div>
     
@@ -234,23 +346,62 @@ html_template = """
     
     <script>
         const grid = document.getElementById('grid');
+        const viewport = document.getElementById('viewport');
         const tooltip = document.getElementById('tooltip');
         const legend = document.getElementById('legend');
         const leaderboardBody = document.getElementById('leaderboard-body');
+        const zoomInfo = document.getElementById('zoom-info');
         
+        // === ZOOM & PAN ===
+        let scale = 1;
+        let panX = 0, panY = 0;
+        let isDragging = false;
+        let startX, startY;
+        
+        function applyTransform() {
+            grid.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+            zoomInfo.textContent = `Zoom: ${Math.round(scale * 100)}% | Molette pour zoomer, Clic+Drag pour déplacer`;
+        }
+        
+        viewport.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const delta = e.deltaY > 0 ? -0.15 : 0.15;
+            scale = Math.min(5, Math.max(1.0, scale + delta));
+            applyTransform();
+        }, { passive: false });
+        
+        viewport.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            startX = e.clientX - panX;
+            startY = e.clientY - panY;
+            viewport.style.cursor = 'grabbing';
+        });
+        
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            panX = e.clientX - startX;
+            panY = e.clientY - startY;
+            applyTransform();
+        });
+        
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+            viewport.style.cursor = 'grab';
+        });
+        
+        // === GRID INIT ===
         const cells = {};
         for (let y = 0; y < 58; y++) {
             for (let x = 0; x < 58; x++) {
                 const cell = document.createElement('div');
                 cell.className = 'cell';
-                cell.dataset.x = x;
-                cell.dataset.y = y;
                 
                 cell.onmouseover = (e) => {
+                    if (isDragging) return;
                     tooltip.innerHTML = cell.dataset.tooltip || `<strong>Vide (${x}, ${y})</strong>`;
                     tooltip.style.display = 'block';
-                    tooltip.style.left = (e.pageX + 15) + 'px';
-                    tooltip.style.top = (e.pageY + 15) + 'px';
+                    tooltip.style.left = Math.min(e.clientX + 15, window.innerWidth - 360) + 'px';
+                    tooltip.style.top = Math.min(e.clientY + 15, window.innerHeight - 150) + 'px';
                 };
                 cell.onmouseout = () => { tooltip.style.display = 'none'; };
                 
@@ -259,45 +410,41 @@ html_template = """
             }
         }
         
+        // === DATA UPDATE ===
         async function updateMap() {
             try {
                 const res = await fetch('/api/data');
                 const data = await res.json();
                 
-                if(!data.leaderboard || data.leaderboard.length === 0) return; // Wait for initial data
+                if(!data.leaderboard || data.leaderboard.length === 0) return;
                 
-                document.getElementById('status').innerText = "🟢 Connecté - dernière MAJ : " + new Date().toLocaleTimeString();
+                document.getElementById('status').innerText = "🟢 Connecté - MAJ : " + new Date().toLocaleTimeString();
                 
-                // Mettre à jour le classement
+                // Leaderboard
                 leaderboardBody.innerHTML = '';
-                data.leaderboard.forEach(team => {
+                data.leaderboard.forEach((team, idx) => {
                     const tr = document.createElement('tr');
                     const isUs = team.nom.includes('Sudo Win');
-                    if (isUs) tr.style.backgroundColor = 'rgba(69, 162, 158, 0.2)';
-                    
+                    if (isUs) tr.className = 'us-row';
                     tr.innerHTML = `
-                        <td>
-                            <div class="team-name">
-                                <div class="color-box" style="background:${team.couleur}; width:12px; height:12px; border-radius:3px;"></div>
-                                ${team.nom}
-                            </div>
-                        </td>
+                        <td><div class="team-name"><div class="team-color-dot" style="background:${team.couleur};"></div>${isUs ? '👉 ' : ''}${team.nom}</div></td>
                         <td style="font-weight:bold; color:white;">${team.points}</td>
-                        <td style="color:#f5d033; font-weight:bold;">💰 ${team.credits}</td>
-                        <td>🚀 ${team.vaisseaux}</td>
+                        <td style="color:#f5d033;">💰${team.credits}</td>
+                        <td>🚀${team.vaisseaux}</td>
                     `;
                     leaderboardBody.appendChild(tr);
                 });
 
-                // Mettre à jour la légende
+                // Legend
                 legend.innerHTML = '';
                 for (const [id, e] of Object.entries(data.couleurs)) {
-                    legend.innerHTML += `<div class="legend-item"><div class="color-box" style="background:${e.couleur};"></div><span>${e.nom}</span></div>`;
+                    legend.innerHTML += `<div class="legend-item"><div class="legend-icon" style="background:${e.couleur};"></div><span>${e.nom}</span></div>`;
                 }
-                legend.innerHTML += `<div class="legend-item"><div class="color-box" style="background:#888888;"></div><span>Neutre</span></div>`;
-                legend.innerHTML += `<div class="legend-item"><div class="color-box" style="background:#A9A9A9; border-radius:20%;"></div><span>Astéroïdes</span></div>`;
+                legend.innerHTML += `<div class="legend-item"><div class="legend-icon" style="background:#555;"></div><span>Neutre</span></div>`;
+                legend.innerHTML += `<div class="legend-item"><div class="legend-icon-asteroid"></div><span>Astéroïdes</span></div>`;
+                legend.innerHTML += `<div class="legend-item"><div class="legend-icon-ship"></div><span>Vaisseau</span></div>`;
 
-                // Grouper les vaisseaux par coordonnées pour O(1) l'accès
+                // Vaisseaux map
                 const vMap = {};
                 for (const v of data.vaisseaux) {
                     const k = `${v.x}-${v.y}`;
@@ -305,34 +452,39 @@ html_template = """
                     vMap[k].push(v);
                 }
 
-                // Dessiner
+                // Render
                 for (let y = 0; y < 58; y++) {
                     for (let x = 0; x < 58; x++) {
                         const key = `${x}-${y}`;
                         const cell = cells[key];
-                        cell.innerHTML = ''; // Nettoyer case
-                        let ttip = `<strong>Vide (${x}, ${y})</strong>`;
+                        cell.innerHTML = '';
+                        let ttip = `<strong>Espace vide (${x}, ${y})</strong>`;
                         
-                        // Planètes
                         const p = data.planetes[key];
                         if (p) {
                             const pDiv = document.createElement('div');
                             if (p.type === "CHAMPS_ASTEROIDES") {
                                 pDiv.className = 'asteroid';
+                                ttip = `<strong style="color:#FFD700">⛏️ ${p.nom} [ASTÉROÏDE]</strong><br>Position: (${x}, ${y})<br>Minerai dispo: <b style="color:#FFD700">${p.minerai}</b>`;
                             } else {
-                                pDiv.className = 'planet';
-                                pDiv.style.backgroundColor = p.couleur;
+                                if (p.equipe === "Aucun (Neutre)") {
+                                    pDiv.className = 'planet-neutral';
+                                } else {
+                                    pDiv.className = 'planet';
+                                    pDiv.style.backgroundColor = p.couleur;
+                                    pDiv.style.borderColor = p.couleur;
+                                    pDiv.style.boxShadow = `0 0 6px ${p.couleur}`;
+                                }
+                                ttip = `<strong style="color:${p.couleur}">🪐 ${p.nom} [${p.type}]</strong><br>Équipe: <b style="color:${p.couleur}">${p.equipe}</b><br>Position: (${x}, ${y})<br>PV: ${p.pv} | Minerai: ${p.minerai}`;
                             }
                             cell.appendChild(pDiv);
-                            ttip = `<strong style="color:${p.couleur}">🪐 ${p.nom} [${p.type}]</strong><br>Équipe: ${p.equipe}<br>Position: (${x}, ${y})<br>PV: ${p.pv}<br>Minerai dispo: ${p.minerai}`;
                         }
                         
-                        // Vaisseaux
                         const vHere = vMap[key];
                         if (vHere && vHere.length > 0) {
-                            const vLine = vHere.map(v => `<br>🚀 <b>${v.nom}</b> (Equipe: <span style="color:${v.couleur}">${v.equipe}</span>) | Soute: ${v.minerai}`).join('');
-                            if(p) ttip += `<hr><div style="margin-top:5px;"><strong>Vaisseaux sur zone:</strong>${vLine}</div>`;
-                            else ttip = `<strong>Position: (${x}, ${y})</strong><hr><div style="margin-top:5px;"><strong>Vaisseaux:</strong>${vLine}</div>`;
+                            const vLine = vHere.map(v => `<br>🚀 <b>${v.nom}</b> (<span style="color:${v.couleur}">${v.equipe}</span>) | Soute: ${v.minerai}`).join('');
+                            if(p) ttip += `<hr style="border-color:#30363d"><b>Vaisseaux:</b>${vLine}`;
+                            else ttip = `<strong>Position (${x}, ${y})</strong><hr style="border-color:#30363d"><b>Vaisseaux:</b>${vLine}`;
                             
                             const vDiv = document.createElement('div');
                             vDiv.className = 'ship';
@@ -348,8 +500,8 @@ html_template = """
             }
         }
         
-        // Polling chaque 2 secondes
         setInterval(updateMap, 2000);
+        updateMap();
     </script>
 </body>
 </html>
@@ -377,7 +529,7 @@ class MapHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 if __name__ == '__main__':
-    PORT = 8333
+    PORT = 9090
     print("📡 Démarrage du moteur de fond (Backend Map Engine avec Scores)...")
     threading.Thread(target=fetch_data_loop, daemon=True).start()
     
@@ -386,8 +538,8 @@ if __name__ == '__main__':
     
     print(f"🚀 Serveur LIVE démarré sur http://localhost:{PORT}")
     print("Ferme ce terminal avec Ctrl+C pour arrêter le radar en direct.")
-    # On essaye de ne pas spammer d'onglets, l'utilisateur a déjà la page ouverte normallement.
-    # webbrowser.open(f"http://localhost:{PORT}")
+    webbrowser.open(f"http://localhost:{PORT}")
     
+    socketserver.TCPServer.allow_reuse_address = True
     with socketserver.TCPServer(("", PORT), MapHandler) as httpd:
         httpd.serve_forever()

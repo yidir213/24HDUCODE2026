@@ -3,20 +3,40 @@ import navigation
 import time
 
 # --- CONFIGURATION ---
-VAISSEAU_ID = "2779b6b2-b403-40e4-ba79-c17fa10741f7" # On va utiliser ton Chasseur 1 pour miner !
+VAISSEAU_ID = "688c9edb-6ade-481c-b07a-d6af0c8f4379" # On va utiliser ton Chasseur 1 pour miner !
 
 # La Mine
-MINE_X = 18
+MINE_X = 0
 MINE_Y = 0
 
 # Ta Base pour déposer
-BASE_X = 17
+BASE_X = 6
 BASE_Y = 2
 
 # État du vaisseau
 ETAT_ALLER_MINER = 0
 ETAT_RETOURNER_BASE = 1
 etat_actuel = ETAT_ALLER_MINER
+
+
+def empty(x,y):
+
+    var = api.get_map(token, f"{x},{x}",f"{y},{y}")
+    return var[0]['planete']['mineraiDisponible'] == 0 
+
+def closest():
+    v_x, v_y = BASE_X,BASE_Y
+    dist = 4
+
+    var = api.get_map(token, f"{v_x-dist},{v_x+dist}",f"{v_y-dist},{v_y+dist}")
+    mini = (0,0)
+    for i in var:
+        if i['planete']['mineraiDisponible'] != 0:
+            if max(abs(v_x - i['planete']['coord_x']), abs(v_y - i['planete']['coord_y'])) < max(abs(v_x - mini[0]), abs(v_y - mini[1])):
+                mini = i['planete']['coord_x'],i['planete']['coord_y']
+    print(mini)
+    return mini
+        
 
 print("🚀 Démarrage du Bot Mineur...")
 token = api.get_token()
@@ -67,6 +87,9 @@ while True:
     elif minerai_transport == 0 and etat_actuel == ETAT_RETOURNER_BASE:
         print("🔄 Soute vide ! Reprise du minage.")
         etat_actuel = ETAT_ALLER_MINER
+    
+    if empty(MINE_X,MINE_Y):
+        MINE_X,MINE_Y = closest() 
 
     # --- ACTIONS ---
     cible_x = MINE_X if etat_actuel == ETAT_ALLER_MINER else BASE_X
@@ -84,6 +107,7 @@ while True:
             gerer_action(succes, reponse)
     else:
         # Navigation vers la cible
+        print(f"target:{cible_x };{cible_y}")
         meilleurs_voisins = navigation.obtenir_voisins_possibles(v_x, v_y, cible_x, cible_y)
         for next_x, next_y in meilleurs_voisins:
             print(f"Déplacement vers X={next_x}, Y={next_y}...")
@@ -93,3 +117,4 @@ while True:
             if succes or "indisponible" in str(reponse).lower():
                 gerer_action(succes, reponse)
                 break
+
