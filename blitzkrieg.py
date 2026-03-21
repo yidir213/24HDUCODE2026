@@ -2,78 +2,78 @@ import api
 import time
 
 # --- CONFIGURATION ---
-VAISSEAU_ID_2 = "44b853cb-94e9-4d62-b54d-2c08d6d0ce19" # Ton vaisseau d'attaque
+# Mets l'ID de ton Vaisseau 1 (le Chasseur léger 1)
+VAISSEAU_ID = "44b853cb-94e9-4d62-b54d-2c08d6d0ce19" 
 
-# Nos vraies cibles (avec des points de vie à descendre)
+import navigation # 🚀 TON SYSTÈME DE NAVIGATION INTELLIGENT
+
+
 CIBLES = [
-    {"nom": "Palaven Beta", "x": 16, "y": 1},
-    {"nom": "Ord Zat", "x": 15, "y": 4},
-    {"nom": "Bothawui Rex", "x": 17, "y": 5}
+    {"nom": "Terra Nova", "x": 16, "y": 10},
+   
 ]
 
 token = api.get_token()
-print("⚔️ OPÉRATION BLITZKRIEG (MODE LÉGITIME) ⚔️")
+print("⚔️ DÉMARRAGE DU BOMBARDEMENT INTELLIGENT ⚔️")
 
 for cible in CIBLES:
-    print(f"\n🚀 EN ROUTE VERS : {cible['nom']} en ({cible['x']}, {cible['y']})")
+    print(f"\n🚀 NOUVELLE CIBLE : {cible['nom']} en ({cible['x']}, {cible['y']})")
     
     while True:
-        v = api.get_vaisseau(token, VAISSEAU_ID_2)
+        v = api.get_vaisseau(token, VAISSEAU_ID)
         if not v:
             time.sleep(5); continue
             
         curr_x, curr_y = v['positionX'], v['positionY']
-        dist = abs(curr_x - cible['x']) + abs(curr_y - cible['y'])
         
-        # 1. SI ON EST À PORTÉE DE TIR (Distance 1)
-        if dist == 1:
-            print(f"🎯 Cible verrouillée sur {cible['nom']} ! Feu à volonté (ATTAQUER) !")
-            success, resp = api.envoyer_ordre(token, VAISSEAU_ID_2, "ATTAQUER", cible['x'], cible['y'])
+        # 1. SI ON EST À PORTÉE (Adjacents) -> ON ATTAQUE !
+        if navigation.est_adjacent(curr_x, curr_y, cible['x'], cible['y']):
+            print(f"🎯 À portée de {cible['nom']} ! Feu (ATTAQUER)...")
+            success, resp = api.envoyer_ordre(token, VAISSEAU_ID, "ATTAQUER", cible['x'], cible['y'])
             
             if success:
-                print("💥 Frappe réussie ! On réduit ses Points de Vie. (Attente 15s...)")
+                print("💥 Frappe réussie ! Les défenses faiblissent. (Recharge : 15s)")
                 time.sleep(15)
-                continue # On boucle pour tirer encore !
+                continue 
             else:
                 resp_str = str(resp).lower()
                 if "indisponible" in resp_str or "30" in resp_str:
-                    print(f"⏳ Armes en recharge... {resp.get('message', '')}")
+                    print("⏳ Armes en refroidissement...")
                     time.sleep(15)
                     continue
                 else:
-                    # Si on ne peut plus attaquer (probablement parce que la planète a 0 HP !)
-                    print(f"⚠️ La cible ne peut plus être attaquée. Tentative de CAPTURE (CONQUERIR) !")
-                    s_conq, r_conq = api.envoyer_ordre(token, VAISSEAU_ID_2, "CONQUERIR", cible['x'], cible['y'])
+                    # Si l'attaque échoue (les PV sont à 0), on passe à l'abordage !
+                    print(f"⚠️ Défenses détruites ! Tentative de CAPTURE (CONQUERIR)...")
+                    s_conq, r_conq = api.envoyer_ordre(token, VAISSEAU_ID, "CONQUERIR", cible['x'], cible['y'])
                     
                     if s_conq:
-                        print(f"🏆 VICTOIRE !!! La planète {cible['nom']} est à nous (+500 pts) !")
+                        print(f"🏆 VICTOIRE ! {cible['nom']} est à nous (+500 pts) !")
                         time.sleep(15)
-                        break # On passe à la planète suivante
+                        break # On passe à la planète suivante dans la liste !
                     else:
                         print(f"❌ Échec de la capture : {r_conq}")
-                        print("➡️ Impossible de prendre cette planète, on passe à la suivante.")
-                        break # On passe à la cible suivante
-                        
-        # 2. SINON, ON SE DÉPLACE VERS LA CIBLE
+                        time.sleep(15)
+                        break 
+
+        # 2. SINON, NAVIGATION INTELLIGENTE VERS LA CIBLE
         else:
-            dx = 1 if cible['x'] > curr_x else -1 if cible['x'] < curr_x else 0
-            dy = 1 if cible['y'] > curr_y else -1 if cible['y'] < curr_y else 0
-            next_x, next_y = curr_x + dx, curr_y + dy
+            # On utilise ton super algorithme pour trouver le meilleur chemin !
+            meilleurs_voisins = navigation.obtenir_voisins_possibles(curr_x, curr_y, cible['x'], cible['y'])
             
-            print(f"🛰️ Navigation vers ({next_x}, {next_y})...")
-            success, resp = api.envoyer_ordre(token, VAISSEAU_ID_2, "DEPLACEMENT", next_x, next_y)
-            
-            if success:
-                time.sleep(15)
-            else:
-                if "indisponible" in str(resp).lower():
-                    time.sleep(15)
-                else:
-                    # Obstacle, on contourne
-                    print("🧱 Obstacle détecté. Contournement...")
-                    if dx != 0 and api.envoyer_ordre(token, VAISSEAU_ID_2, "DEPLACEMENT", curr_x + dx, curr_y)[0]:
-                        time.sleep(15)
-                    elif dy != 0 and api.envoyer_ordre(token, VAISSEAU_ID_2, "DEPLACEMENT", curr_x, curr_y + dy)[0]:
-                        time.sleep(15)
+            for next_x, next_y in meilleurs_voisins:
+                print(f"🛰️ Mouvement vers ({next_x}, {next_y})...")
+                success, resp = api.envoyer_ordre(token, VAISSEAU_ID, "DEPLACEMENT", next_x, next_y)
+                
+                resp_str = str(resp).lower()
+                
+                # Si ça marche, ou si on est juste en cooldown sur le bon chemin
+                if success or "indisponible" in resp_str:
+                    if success:
+                        print("✅ Déplacement réussi.")
                     else:
-                        time.sleep(15)
+                        print("⏳ Cooldown actif.")
+                    time.sleep(15)
+                    break # On sort de la boucle des voisins, on attend le prochain tour
+                else:
+                    print(f"🧱 Obstacle en ({next_x}, {next_y}), on essaie une autre route...")
+                    # Pas de sleep ici, on essaie immédiatement la case suivante !

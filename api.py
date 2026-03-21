@@ -1,4 +1,5 @@
 import requests
+import json
 
 USERNAME = "sudo-win" 
 PASSWORD = "m79JCCsNtGUhfnpfmcXR" 
@@ -26,6 +27,15 @@ def get_vaisseau(token, vaisseau_id):
         print(f"⚠️ Erreur réseau (Infos vaisseau): {e}")
         return None
 
+def get_vaisseaux(token):
+    url = f"{URL_API}/equipes/{TEAM_ID}/vaisseaux"
+    try:
+        response = requests.get(url, headers={'Authorization': f'Bearer {token}'}, timeout=10)
+        return response.json() if response.status_code == 200 else None
+    except requests.exceptions.RequestException as e:
+        print(f"⚠️ Erreur réseau (Infos vaisseau): {e}")
+        return None
+
 def envoyer_ordre(token, vaisseau_id, action, x, y):
     url = f"{URL_API}/equipes/{TEAM_ID}/vaisseaux/{vaisseau_id}/demander-action"
     payload = {"action": action, "coord_x": x, "coord_y": y}
@@ -39,3 +49,56 @@ def envoyer_ordre(token, vaisseau_id, action, x, y):
     except requests.exceptions.RequestException as e:
         print(f"⚠️ Erreur réseau (Envoi d'ordre): {e}")
         return False, f"Erreur réseau: {e}"
+
+def get_map(token, x_range, y_range):
+    url = f"{URL_API}/monde/map"
+    params = {
+        'x_range': x_range,
+        'y_range': y_range
+    }
+    try:
+        response = requests.get(url, headers={'Authorization': f'Bearer {token}'}, params=params)
+        return response.json() if response.status_code == 200 else None
+    except requests.exceptions.RequestException as e:
+        print(f"⚠️ Erreur réseau (Infos vaisseau): {e}")
+        return None
+
+def get_plan(token):
+    url = f"{URL_API}/equipes/{TEAM_ID}/plans"
+    try:
+        response = requests.get(url, headers={'Authorization': f'Bearer {token}'}, timeout=10)
+        return response.json() if response.status_code == 200 else None
+    except requests.exceptions.RequestException as e:
+        print(f"⚠️ Erreur réseau (Infos vaisseau): {e}")
+        return None
+
+def get_event(token):
+    url = f"{URL_API}/events/global"
+    try:
+        response = requests.get(url, headers={'Authorization': f'Bearer {token}'}, timeout=10)
+        return response.json() if response.status_code == 200 else None
+    except requests.exceptions.RequestException as e:
+        print(f"⚠️ Erreur réseau (Infos vaisseau): {e}")
+        return None
+
+def get_teamevent(token):
+    url = f"{URL_API}/events/teams/{TEAM_ID} "
+    try:
+        response = requests.get(url, headers={'Authorization': f'Bearer {token}'}, timeout=10)
+        return response.json() if response.status_code == 200 else None
+    except requests.exceptions.RequestException as e:
+        print(f"⚠️ Erreur réseau (Infos vaisseau): {e}")
+        return None
+
+def get_info_equipe(token):
+    url = f"{URL_API}/equipes/{TEAM_ID}"
+    headers = {'Authorization': f'Bearer {token}'}
+
+    response = requests.get(url, headers=headers)
+    if response.status_code == 200:
+        print("Response complète:", json.dumps(response.json(), indent=2))
+        return response.json()
+    else:
+        print("Erreur:", response.status_code)
+        print("Response complète:", response.text)
+        return None
