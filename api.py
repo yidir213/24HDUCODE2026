@@ -49,7 +49,7 @@ def envoyer_ordre(token, vaisseau_id, action, x, y):
         print(f"⚠️ Erreur réseau (Envoi d'ordre): {e}")
         return False, f"Erreur réseau: {e}"
 
-def get_map(token):
+def get_map(token, x_range, y_range):
     url = f"{URL_API}/monde/map"
     params = {
         'x_range': x_range,
