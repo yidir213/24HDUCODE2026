@@ -1,0 +1,1472 @@
+openapi: 3.0.3
+info:
+    title: 24h2026
+    version: 1.0.0
+    description: |-
+        Contrat API des 24h du code 2026.  
+        Version Participant.
+    license:
+        name: MIT License
+        url: 'https://opensource.org/licenses/MIT'
+paths:
+    '/equipes/{idEquipe}/modules':
+        summary: Récupérations des modules de l'équipe
+        get:
+            tags:
+                - Modules
+            parameters:
+                -
+                    name: idEquipe
+                    description: Identifiant technique de l'équipe
+                    schema:
+                        format: uuid
+                        type: string
+                    in: path
+                    required: true
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items:
+                                    $ref: '#/components/schemas/Module'
+                    description: Successful operation
+                '401':
+                    $ref: '#/components/responses/ErreurAccesNonAuthentifie'
+            operationId: getModules
+            summary: Récupère la liste des modules
+    '/equipes/{idEquipe}/modules/{id}':
+        summary: Récupère le module via son id
+        get:
+            tags:
+                - Modules
+            parameters:
+                -
+                    name: id
+                    description: Identifiant technique du module
+                    schema:
+                        format: uuid
+                        type: string
+                    in: path
+                    required: true
+                -
+                    name: idEquipe
+                    description: Identifiant technique de l'équipe
+                    schema:
+                        format: uuid
+                        type: string
+                    in: path
+                    required: true
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Module'
+                    description: Successful operation
+                '401':
+                    $ref: '#/components/responses/ErreurAccesNonAuthentifie'
+            operationId: getModuleById
+            summary: Récupère le module via son id
+    '/equipes/{idEquipe}/module/{id}/poser':
+        put:
+            requestBody:
+                description: Information sur la requète
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ModuleSlotRequest'
+                required: true
+            tags:
+                - Modules
+            parameters:
+                -
+                    name: id
+                    description: Identifiant technique du module
+                    schema:
+                        format: uuid
+                        type: string
+                    in: path
+                    required: true
+                -
+                    name: idEquipe
+                    description: Identifiant technique de l'équipe
+                    schema:
+                        format: uuid
+                        type: string
+                    in: path
+                    required: true
+            responses:
+                '204':
+                    description: Successful operation
+                '401':
+                    $ref: '#/components/responses/ErreurAccesNonAuthentifie'
+                '403':
+                    $ref: '#/components/responses/ErreurAccesDroit'
+                '404':
+                    $ref: '#/components/responses/ErreurRessourceNonTrouve'
+            operationId: putModuleInSlot
+            summary: Pose le module sur un slot
+    '/equipes/{idEquipe}/module/{id}/supprimer':
+        delete:
+            tags:
+                - Modules
+            parameters:
+                -
+                    name: id
+                    description: Identifiant technique du module
+                    schema:
+                        format: uuid
+                        type: string
+                    in: path
+                    required: true
+                -
+                    name: idEquipe
+                    description: Identifiant technique de l'équipe
+                    schema:
+                        format: uuid
+                        type: string
+                    in: path
+                    required: true
+            responses:
+                '204':
+                    description: Successful operation
+                '401':
+                    $ref: '#/components/responses/ErreurAccesNonAuthentifie'
+                '403':
+                    $ref: '#/components/responses/ErreurAccesDroit'
+                '404':
+                    $ref: '#/components/responses/ErreurRessourceNonTrouve'
+            operationId: deleteModuleInSlot
+            summary: Supprime le module sur une planète
+    /equipes:
+        summary: Opérations de paramétrage sur les équipes
+        get:
+            tags:
+                - Equipes
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items:
+                                    $ref: '#/components/schemas/Equipe'
+                    description: Récupération effectuée avec succès
+                '401':
+                    $ref: '#/components/responses/ErreurAccesNonAuthentifie'
+            operationId: getAllTeam
+            summary: Récupération de la liste des équipes
+    '/equipes/{idEquipe}':
+        summary: Opération sur une équipe
+        get:
+            tags:
+                - Equipes
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Equipe'
+                    description: La récupération à été réalisée avec succès
+                '401':
+                    $ref: '#/components/responses/ErreurAccesNonAuthentifie'
+                '403':
+                    $ref: '#/components/responses/ErreurAccesDroit'
+                '404':
+                    $ref: '#/components/responses/ErreurRessourceNonTrouve'
+            operationId: getEquipe
+            summary: Récupération du détails d'une équipe
+        parameters:
+            -
+                name: idEquipe
+                description: Identifiant technique de l'équipe
+                schema:
+                    format: uuid
+                    type: string
+                in: path
+                required: true
+    '/equipes/{idEquipe}/vaisseau/construire':
+        post:
+            requestBody:
+                description: Information sur la requète
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ConstruireVaisseauRequest'
+                required: true
+            tags:
+                - Vaisseaux
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Vaisseau'
+                    description: Récupération effectuée avec accès
+                '401':
+                    $ref: '#/components/responses/ErreurAccesNonAuthentifie'
+                '403':
+                    $ref: '#/components/responses/ErreurAccesDroit'
+                '404':
+                    $ref: '#/components/responses/ErreurRessourceNonTrouve'
+            operationId: construireVaisseau
+            summary: Construit le vaisseau demandé par l'équipe
+        parameters:
+            -
+                name: idEquipe
+                description: Identifiant technique de l'équipe
+                schema:
+                    format: uuid
+                    type: string
+                in: path
+                required: true
+    /monde/map:
+        get:
+            tags:
+                - Monde
+            parameters:
+                -
+                    examples:
+                        Entre les coordonnées 0 et 10:
+                            value: '"0,10"'
+                    name: x_range
+                    description: Etendu horizontale de récupération de la carte
+                    schema:
+                        type: string
+                    in: query
+                    required: false
+                -
+                    examples:
+                        Entre les coordonnées 20 et 30:
+                            value: '"20,30"'
+                    name: y_range
+                    description: Etendu verticale de récupération de la carte
+                    schema:
+                        type: string
+                    in: query
+                    required: false
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items:
+                                    $ref: '#/components/schemas/Case'
+                    description: La carte demandé
+                '400':
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ErreurAPI'
+                            examples:
+                                Paramètre d'étendu présent et invalide:
+                                    value:
+                                        code: '25'
+                                        message: Les paramètres d'étendues présents sont invalide
+                                        timestamp: '2018-02-10T09:30Z'
+                    description: Requête incorrecte
+                '401':
+                    $ref: '#/components/responses/ErreurAccesNonAuthentifie'
+                '403':
+                    $ref: '#/components/responses/ErreurAccesDroit'
+            operationId: getMap
+            summary: Récupération de la carte
+            description: Récupération de la map
+    '/equipes/{idEquipe}/vaisseaux':
+        get:
+            tags:
+                - Vaisseaux
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items:
+                                    $ref: '#/components/schemas/Vaisseau'
+                    description: Récupération effectuée avec accès
+                '401':
+                    $ref: '#/components/responses/ErreurAccesNonAuthentifie'
+                '403':
+                    $ref: '#/components/responses/ErreurAccesDroit'
+                '404':
+                    $ref: '#/components/responses/ErreurRessourceNonTrouve'
+            operationId: getEquipeVaisseaux
+            summary: Récupère la liste des Vaisseaux d'une équipe
+        parameters:
+            -
+                name: idEquipe
+                description: Identifiant technique de l'équipe
+                schema:
+                    format: uuid
+                    type: string
+                in: path
+                required: true
+    '/equipes/{idEquipe}/vaisseaux/{idVaisseaux}':
+        get:
+            tags:
+                - Vaisseaux
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Vaisseau'
+                    description: Récupération effectuée avec accès
+                '401':
+                    $ref: '#/components/responses/ErreurAccesNonAuthentifie'
+                '403':
+                    $ref: '#/components/responses/ErreurAccesDroit'
+                '404':
+                    $ref: '#/components/responses/ErreurRessourceNonTrouve'
+            operationId: getEquipeVaisseau
+            summary: Récupère les détails d'un vaisseau d'une équipe
+        parameters:
+            -
+                name: idEquipe
+                description: Identifiant technique de l'équipe
+                schema:
+                    format: uuid
+                    type: string
+                in: path
+                required: true
+            -
+                name: idVaisseaux
+                description: Identifiant technique du vaisseau de l'équipe
+                schema:
+                    format: uuid
+                    type: string
+                in: path
+                required: true
+    '/equipes/{idEquipe}/vaisseaux/{idVaisseau}/renommer':
+        patch:
+            requestBody:
+                description: Nouveau nom du vaisseau
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/RenommerVaisseauRequest'
+                required: true
+            tags:
+                - Vaisseaux
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Vaisseau'
+                    description: Vaisseau renommé avec succès
+                '401':
+                    $ref: '#/components/responses/ErreurAccesNonAuthentifie'
+                '403':
+                    $ref: '#/components/responses/ErreurAccesDroit'
+                '404':
+                    $ref: '#/components/responses/ErreurRessourceNonTrouve'
+            operationId: renommerVaisseau
+            summary: Renomme un vaisseau de l'équipe
+        parameters:
+            -
+                name: idEquipe
+                description: Identifiant technique de l'équipe
+                schema:
+                    format: uuid
+                    type: string
+                in: path
+                required: true
+            -
+                name: idVaisseau
+                description: Identifiant technique du vaisseau
+                schema:
+                    format: uuid
+                    type: string
+                in: path
+                required: true
+    '/equipes/{idEquipe}/vaisseaux/{idVaisseau}/demander-action':
+        post:
+            requestBody:
+                description: Information sur l'action à réaliser
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DemandeAction'
+                required: true
+            tags:
+                - Vaisseaux
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ReponseAction'
+                    description: L'action à bien été prise en compte
+                '400':
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ErreurAPI'
+                            examples:
+                                Vaisseaux non disponible:
+                                    value:
+                                        code: '30'
+                                        message: 'Ce Vaisseau est à l''arrêt, il ne peut réaliser d''action'
+                                        timestamp: '2018-02-10T09:30Z'
+                                Action impossible:
+                                    value:
+                                        code: '31'
+                                        message: Il n'est pas possible de réaliser cette action ici
+                                        timestamp: '2018-02-10T09:30Z'
+                    description: Impossible de réaliser l'action
+                '401':
+                    $ref: '#/components/responses/ErreurAccesNonAuthentifie'
+                '403':
+                    $ref: '#/components/responses/ErreurAccesDroit'
+                '404':
+                    $ref: '#/components/responses/ErreurRessourceNonTrouve'
+            operationId: makeVaisseauxDoSomething
+            summary: Ordonne à un Vaisseau de réaliser une action
+        parameters:
+            -
+                name: idEquipe
+                description: Identifiant technique de l'équipe
+                schema:
+                    format: uuid
+                    type: string
+                in: path
+                required: true
+            -
+                name: idVaisseau
+                description: Identifiant technique du Vaisseau de l'équipe
+                schema:
+                    format: uuid
+                    type: string
+                in: path
+                required: true
+    /market/offres:
+        get:
+            tags:
+                - Marketplace
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items:
+                                    $ref: '#/components/schemas/OffreVente'
+                    description: La liste des offres disponibles
+                '401':
+                    $ref: '#/components/responses/ErreurAccesNonAuthentifie'
+                '403':
+                    $ref: '#/components/responses/ErreurAccesDroit'
+            operationId: listerOffresDisponibles
+            summary: Lister les offres disponibles
+        post:
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/OffreVenteJoueur'
+                required: true
+            tags:
+                - Marketplace
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/OffreVente'
+                    description: Offre créée avec succès
+                '401':
+                    $ref: '#/components/responses/ErreurAccesNonAuthentifie'
+                '403':
+                    $ref: '#/components/responses/ErreurAccesDroit'
+            operationId: creerOffreDeVente
+            summary: Création d'une offre de vente
+    '/market/offres/{idOffre}':
+        get:
+            tags:
+                - Marketplace
+            responses:
+                '201':
+                    description: Achat de l'offre OK
+                '401':
+                    $ref: '#/components/responses/ErreurAccesNonAuthentifie'
+                '403':
+                    $ref: '#/components/responses/ErreurAccesDroit'
+            operationId: acheterObjet
+            summary: Acheter un objet
+        delete:
+            tags:
+                - Marketplace
+            parameters:
+                -
+                    name: idOffre
+                    description: Identifiant de l'offre
+                    schema:
+                        format: uuid
+                        type: string
+                    in: path
+                    required: true
+            responses:
+                '204':
+                    description: No content
+                '401':
+                    $ref: '#/components/responses/ErreurAccesNonAuthentifie'
+                '403':
+                    $ref: '#/components/responses/ErreurAccesDroit'
+            operationId: supprimer offre
+            summary: Suppression d'une offre
+        parameters:
+            -
+                name: idOffre
+                description: Identifiant de l'offre
+                schema:
+                    format: uuid
+                    type: string
+                in: path
+                required: true
+    '/equipes/{idEquipe}/plans':
+        get:
+            tags:
+                - Vaisseaux
+            parameters:
+                -
+                    name: idEquipe
+                    description: Identifiant technique de l'équipe
+                    schema:
+                        format: uuid
+                        type: string
+                    in: path
+                    required: true
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items:
+                                    $ref: '#/components/schemas/PlanVaisseau'
+                            examples:
+                                Test:
+                                    value:
+                                        -
+                                            id: some text
+                                            nom: some text
+                                            typeVaisseau:
+                                                id: some text
+                                                nom: some text
+                                                description: some text
+                                                attaque: 31
+                                                pointDeVie: 27
+                                                vitesse: 80
+                                                capaciteTransport: 58
+                                                estUnique: true
+                                                classeVaisseau: CHASSEUR_MOYEN
+                                                coutConstruction: 29
+                                                asset: some text
+                                        -
+                                            id: some text
+                                            nom: some text
+                                            typeVaisseau:
+                                                id: some text
+                                                nom: some text
+                                                description: some text
+                                                attaque: 64
+                                                pointDeVie: 77
+                                                vitesse: 77
+                                                capaciteTransport: 83
+                                                estUnique: true
+                                                classeVaisseau: CHASSEUR_MOYEN
+                                                coutConstruction: 15
+                                                asset: some text
+                    description: Mes plans
+                '401':
+                    $ref: '#/components/responses/ErreurAccesNonAuthentifie'
+            operationId: getPlans
+            summary: Récupère la liste de mes plans
+    /regles/parametrage:
+        get:
+            tags:
+                - Regles
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items:
+                                    $ref: '#/components/schemas/ParametrageJeu'
+                    description: La liste de tous les paramètres du jeu
+                '401':
+                    $ref: '#/components/responses/ErreurAccesNonAuthentifie'
+            operationId: getAllParametrage
+            summary: Récupère tous les paramètres du jeu (règles)
+    '/regles/parametrage/{cle}':
+        get:
+            tags:
+                - Regles
+            parameters:
+                -
+                    name: cle
+                    description: Clé du paramètre
+                    schema:
+                        type: string
+                    in: path
+                    required: true
+            responses:
+                '200':
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ParametrageJeu'
+                    description: Le paramètre correspondant à la clé
+                '401':
+                    $ref: '#/components/responses/ErreurAccesNonAuthentifie'
+                '404':
+                    $ref: '#/components/responses/ErreurRessourceNonTrouve'
+            operationId: getParametrageByCle
+            summary: Récupère un paramètre du jeu par sa clé
+components:
+    schemas:
+        ParametrageJeu:
+            description: Paramètre de configuration du jeu
+            required:
+                - cle
+                - valeur
+            type: object
+            properties:
+                cle:
+                    description: Clé unique du paramètre
+                    type: string
+                valeur:
+                    description: Valeur du paramètre
+                    type: string
+        PlanetesEvent:
+            description: ''
+            required:
+                - coordonees
+                - teamId
+                - planeteId
+                - planeteNom
+                - nature
+                - idEvent
+            type: object
+            properties:
+                coordonees:
+                    $ref: '#/components/schemas/Coordonnees'
+                    description: Coordonnées du plan
+                teamId:
+                    description: Identifiant technique de l'équipe
+                    type: string
+                planeteId:
+                    description: Identifiant technique de la planete
+                    type: string
+                planeteNom:
+                    description: Nom de la planete
+                    type: string
+                nature:
+                    description: nature de l'évènement
+                    type: string
+                idEvent:
+                    description: Identifiant technique de l'évènement
+                    type: string
+        Equipe:
+            title: Root Type for Equipe
+            description: ''
+            required:
+                - type
+                - nom
+                - idEquipe
+                - vaisseaux
+            type: object
+            properties:
+                idEquipe:
+                    description: Identifiant technique de l'équipe
+                    type: string
+                nom:
+                    description: Le super nom de l'équipe
+                    type: string
+                modules:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Module'
+                vaisseaux:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Vaisseau'
+                planetes:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Planete'
+                nombreSlotVaisseaux:
+                    type: integer
+                type:
+                    description: Type de l'équipe
+                    enum:
+                        - ETU
+                        - PRO
+                        - ALL
+                        - IA
+                        - ADMIN
+                ressources:
+                    description: La liste des ressources possédées par l'équipe
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/EquipeRessource'
+            example:
+                idEquipe: 63b0c0ff-a1c9-4c61-a0f9-392524e24c7e
+                nom: Les supers patates
+                type: PRO
+                vaisseaux:
+                    -
+                        idVaisseau: 51c7e1d5-e179-44b8-be44-a491092c1fa9
+                        nom: El Paquito
+                        dateDerniereAction: some text
+                        disponible: true
+                        type:
+                            nom: SONDE
+                            description: 'Un Vaisseau de base, sans aucune particularité'
+                            multiplicateurDeCooldown: '1'
+                    -
+                        idVaisseau: 1e9038c7-db24-4a8c-9da8-b15b10651cd6
+                        nom: El Niño
+                        dateDerniereAction: some text
+                        disponible: true
+                        type:
+                            nom: SONDE
+                            description: 'Un Vaisseau de base, sans aucune particularité'
+                            multiplicateurDeCooldown: '1'
+        EquipeRessource:
+            title: Root Type for EquipeRessource
+            description: Information d'une ressource lié à une équipe
+            required:
+                - ressource
+                - quantite
+            type: object
+            properties:
+                ressource:
+                    $ref: '#/components/schemas/Ressource'
+                    description: Information sur la ressource
+                quantite:
+                    description: quantite possédée de la ressource par l'équipe
+                    type: integer
+            example:
+                ressource:
+                    idRessource: d8036eae-ea58-48a1-ad50-1d7aa743abda
+                    description: De la pierre
+                    nom: PIERRE
+                    type: RECOLTABLE
+                quantite: 5000
+        Ressource:
+            description: Les ressources récoltables et produites par les équipes/villageois/batiments
+            required:
+                - idRessource
+                - description
+                - nom
+                - type
+            type: object
+            properties:
+                idRessource:
+                    format: uuid
+                    description: Identifiant technique de la ressource
+                    type: string
+                description:
+                    description: Description de la ressource
+                    type: string
+                nom:
+                    description: Nom de la ressource
+                    type: string
+                type:
+                    $ref: '#/components/schemas/TypeRessource'
+                    description: Type de la ressource
+            example:
+                idRessource: d8036eae-ea58-48a1-ad50-1d7aa743abda
+                nom: POINT
+                type: RECOLTABLE
+        NomRessource:
+            description: Les types de ressouces qui existes
+            enum:
+                - MINERAI
+                - CREDIT
+                - EMPLACEMENT_VAISSEAU
+                - VAISSEAU
+                - POINT
+            type: string
+        TypeRessource:
+            description: Type de la ressource
+            enum:
+                - RECOLTABLE
+                - PRODUITE
+            type: string
+        Vaisseau:
+            description: ''
+            required:
+                - type
+                - nom
+                - idVaisseau
+                - dateProchaineAction
+            type: object
+            properties:
+                idVaisseau:
+                    format: uuid
+                    description: Identifiant technique du Vaisseau
+                    type: string
+                nom:
+                    description: Nom du Vaisseau.
+                    type: string
+                dateProchaineAction:
+                    description: Date de la prochaine action du Vaisseau
+                    type: string
+                type:
+                    $ref: '#/components/schemas/TypeVaisseaux'
+                    description: Type du Vaisseau
+                positionX:
+                    description: Position X du villagois
+                    type: integer
+                positionY:
+                    description: Position Y du villagois
+                    type: integer
+                vitesse:
+                    description: Vitesse du Vaisseau.
+                    type: string
+                pointDeVie:
+                    description: Point de vie du vaisseau
+                    type: integer
+                mineraiTransporte:
+                    description: Minerai transporté par le vaisseau
+                    type: integer
+                proprietaire:
+                    description: Identifiant de l'équipe proprietaire du vaisseau
+                    type: string
+        VaisseauEvent:
+            description: ''
+            required:
+                - coordoneesDepart
+                - coordoneesFin
+                - teamId
+                - vaisseauId
+                - nature
+                - idEvent
+            type: object
+            properties:
+                coordoneesDepart:
+                    $ref: '#/components/schemas/Coordonnees'
+                    description: Coordonnées de départ du vaisseau
+                coordoneesFin:
+                    $ref: '#/components/schemas/Coordonnees'
+                    description: Coordonnées d'arrivée du vaisseau
+                teamId:
+                    description: Identifiant technique de l'équipe
+                    type: string
+                vaisseauId:
+                    description: Identifiant technique du vaisseau
+                    type: string
+                nature:
+                    description: nature de l'évènement
+                    type: string
+                idEvent:
+                    format: uuid
+                    description: Identifiant technique de l'évènement
+                    type: string
+        Coordonnees:
+            description: ''
+            required:
+                - x
+                - 'y'
+            type: object
+            properties:
+                x:
+                    description: position en x
+                    type: integer
+                'y':
+                    description: position en y
+                    type: integer
+        Action:
+            description: Information sur une action
+            required:
+                - idAction
+                - nom
+                - cooldown
+                - type
+            type: object
+            properties:
+                idAction:
+                    description: Identifiant technique de l'action
+                    type: string
+                nom:
+                    $ref: '#/components/schemas/NomAction'
+                    description: Nom de l'action
+                cooldown:
+                    format: double
+                    description: Temps de recharge en seconde du Vaisseaux après réalisation de l'action
+                    type: number
+                type:
+                    $ref: '#/components/schemas/TypeAction'
+                    description: Type de l'action
+                details:
+                    description: 'Détail de l''action, dépend du type d''action'
+                    type: object
+                    properties:
+                        quantite_recolte:
+                            description: 'Pour les actions de type récolte (HARVEST), la quantité qui sera récoltée.'
+                            type: string
+            example:
+                idAction: d8cba86a-bd92-46df-aadd-90a55dc00b4f
+                nom: DEPLACEMENT_GAUCHE
+                cooldown: 10
+                type: DEPLACEMENT
+        RenommerVaisseauRequest:
+            description: Requête de renommage d'un vaisseau
+            required:
+                - nom
+            type: object
+            properties:
+                nom:
+                    description: Nouveau nom du vaisseau
+                    type: string
+        ConstruireVaisseauRequest:
+            description: ''
+            required:
+                - idTypeVaisseau
+                - idPlanete
+                - nom
+            type: object
+            properties:
+                nom:
+                    description: Nom du vaisseau à construire
+                    type: string
+                idTypeVaisseau:
+                    format: uuid
+                    description: Identifiant technique du type de vaisseau à construire
+                    type: string
+                idPlanete:
+                    format: uuid
+                    description: Identifiant technique de la planète sur laquelle construire le vaisseau
+                    type: string
+        ErreurAPI:
+            title: Root Type for Erreur
+            description: Information concernant les erreurs d'API
+            required:
+                - code
+                - message
+                - timestamp
+            type: object
+            properties:
+                code:
+                    description: >
+                        Code erreur, sur deux chiffres. Indique des informations supplémentaire en plus du
+                        code retour HTTP.  
+
+                        * 1X - Erreur d'accès (droit)
+
+                        * 2X - Erreur de requête, paramètres invalides
+
+                        * 3X -- 8X - Erreur lié au jeu
+
+                        * 9X - Autre erreur, non prévu (bug chez nous :))
+                    type: string
+                message:
+                    description: Message détaillant l'erreur survenue
+                    type: string
+                timestamp:
+                    format: date-time
+                    description: Date à laquelle l'erreur est survenue
+                    type: string
+            example:
+                code: '10'
+                message: Vous n'avez pas les accès à cette ressource
+                timestamp: '2025-02-01T14:41:36'
+        ReponseAPI:
+            title: Root Type for ReponseAPI
+            description: Réponse générique des API
+            required:
+                - message
+            type: object
+            properties:
+                message:
+                    description: Message de retour générique des APIs
+                    type: string
+                informationComplementaire:
+                    type: string
+            example:
+                message: L'action à bien été prise en compte
+                informationComplementaire: Prochaine possible pour ce Vaisseaux dans 12 secondes
+        RessourcesEvent:
+            description: ''
+            required:
+                - coordonees
+                - idEvent
+            type: object
+            properties:
+                coordonees:
+                    $ref: '#/components/schemas/Coordonnees'
+                    description: Coordonnées de la case ou les ressources sont épuisées
+                idEvent:
+                    format: uuid
+                    description: Identifiant technique de l'évènement
+                    type: string
+        DemandeAction:
+            description: ''
+            required:
+                - action
+            type: object
+            properties:
+                action:
+                    $ref: '#/components/schemas/NomAction'
+                    description: Action à réaliser
+                coord_x:
+                    description: Position horizontale de la case sur laquelle on veut faire l'action
+                    type: integer
+                coord_y:
+                    description: Position vertical de la case  sur laquelle on veut faire l'action
+                    type: integer
+            example:
+                action: DEPLACEMENT
+        ClasseVaisseau:
+            description: Type du vaisseau
+            enum:
+                - SONDE
+                - CHASSEUR_LEGER
+                - CHASSEUR_MOYEN
+                - CHASSEUR_LOURD
+                - CROISEUR_LEGER
+                - CROISEUR_MOYEN
+                - CROISEUR_LOURD
+                - CARGO_LEGER
+                - CARGO_MOYEN
+                - CARGO_LOURD
+                - AMIRAL
+            type: string
+        NomAction:
+            description: Nom de l'action
+            enum:
+                - DEPLACEMENT
+                - RECOLTER
+                - ATTAQUER
+                - CONQUERIR
+                - REPARER
+                - DEPOSER
+            type: string
+        TypeAction:
+            description: Type de l'action
+            enum:
+                - DEPLACEMENT
+                - RECOLTE
+                - ATTAQUE
+            type: string
+        TypeVaisseaux:
+            title: Root Type for TypeVaisseaux
+            description: Type de Vaisseaux. Contient les caractéristiques de ce dernier.
+            required:
+                - id
+                - nom
+                - description
+                - attaque
+                - pointDeVie
+                - vitesse
+                - capaciteTransport
+                - estUnique
+                - classeVaisseau
+                - coutConstruction
+            type: object
+            properties:
+                id:
+                    description: Identifiant technique du plan
+                    type: string
+                nom:
+                    description: Description de la classe du vaisseau
+                    type: string
+                description:
+                    description: Description de la classe du vaisseau
+                    type: string
+                attaque:
+                    description: Attaque de la classe du vaisseau
+                    type: integer
+                pointDeVie:
+                    description: Point de vie de la classe du vaisseau
+                    type: integer
+                vitesse:
+                    description: Vitesse de la classe du vaisseau
+                    type: integer
+                capaciteTransport:
+                    description: Capacite transport de vie de la classe du vaisseau
+                    type: integer
+                estUnique:
+                    description: Indique si le vaisseau est unique
+                    type: boolean
+                classeVaisseau:
+                    $ref: '#/components/schemas/ClasseVaisseau'
+                coutConstruction:
+                    description: Coûts de construction du vaisseau
+                    type: integer
+                asset:
+                    type: string
+            example:
+                id: 1f02cc7e-3467-4b1e-9a0f-9715b0eb5453
+                description: Une sonde rapide
+                classeVaisseau: SONDE
+                estUnique: false
+        Case:
+            title: Root Type for Case
+            description: Une case de la map
+            required:
+                - coord_x
+                - coord_y
+                - identifiant
+                - proprietaire
+                - planete
+                - vaisseau
+            type: object
+            properties:
+                id:
+                    description: Identifiant technique de la case
+                    type: string
+                coord_x:
+                    description: Position horizontale de la case
+                    type: integer
+                coord_y:
+                    description: Position vertical de la case
+                    type: integer
+                proprietaire:
+                    $ref: '#/components/schemas/Equipe'
+                    description: L'équipe propriétaire de la case
+                planete:
+                    $ref: '#/components/schemas/Planete'
+                    description: Planete présente sur la case
+                vaisseau:
+                    $ref: '#/components/schemas/Vaisseau'
+                    description: Vaisseau présent sur la case
+            example:
+                id: 5
+                coord_x: 7
+                coord_y: 40
+                proprietaire:
+                    idEquipe: 63b0c0ff-a1c9-4c61-a0f9-392524e24c7e
+                    nom: Les supers patates
+                    type: PRO
+                planete:
+                    identifiant: 596d2e27-af72-4be4-9969-7789cd65d540
+                    nom: PlaneteX
+                    description: Une planète test
+                    mineraiDisponible: 1000
+                    slotsConstruction: 2
+        Biome:
+            description: Type du biome
+            enum:
+                - AQUATIQUE
+                - DESERTIQUE
+                - VOLCANIQUE
+                - FORESTIERE
+                - URBANISE
+                - GLACE
+                - BASIQUE
+            type: string
+        TypePlanete:
+            description: Type de planète
+            enum:
+                - CHAMPS_ASTEROIDES
+                - GAZEUSE
+                - TELLURIQUE
+                - VIDE
+                - TROU_DE_VER
+                - TROU_NOIR
+            type: string
+        Planete:
+            title: Root Type for planete
+            description: Détail sur une planète
+            required:
+                - ressourcesPresentes
+                - nom
+                - identifiant
+                - description
+            type: object
+            properties:
+                identifiant:
+                    format: uuid
+                    description: Identifiant technique de la planete
+                    type: string
+                nom:
+                    description: Nom de la planete
+                    type: string
+                description:
+                    description: Description de la planete
+                    type: string
+                coord_x:
+                    description: Position horizontale de la planète
+                    type: integer
+                coord_y:
+                    description: Position vertical de la planète
+                    type: integer
+                mineraiDisponible:
+                    description: la quantité de minerai disponible sur la planète
+                    type: integer
+                pointDeVie:
+                    description: Point de vie de la planète
+                    type: integer
+                slotsConstruction:
+                    type: integer
+                modelePlanete:
+                    $ref: '#/components/schemas/ModelePlanete'
+                    description: Le modèle de la planète
+                modules:
+                    description: La liste des modules posés sur la planète
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Module'
+        ModelePlanete:
+            type: object
+            properties:
+                identifiant:
+                    format: uuid
+                    description: Identifiant technique du modele
+                    type: string
+                biome:
+                    $ref: '#/components/schemas/Biome'
+                    description: biome de la planète
+                typePlanete:
+                    $ref: '#/components/schemas/TypePlanete'
+                    description: type de la planète
+                description:
+                    description: Description de la planete
+                    type: string
+                mineraiBase:
+                    description: Minerai de base de planète
+                    type: integer
+                asset:
+                    type: string
+        ModuleSlotRequest:
+            type: object
+            properties:
+                idModule:
+                    format: uuid
+                    description: Identifiant technique du module
+                    type: string
+                idPlanete:
+                    format: uuid
+                    description: Identifiant technique de la planete sur laquelle poser le module
+                    type: string
+        Transaction:
+            type: object
+            properties:
+                idAcheteur:
+                    format: uuid
+                    description: Identifiant technique du module
+                    type: string
+                idOffre:
+                    format: uuid
+                    description: Identifiant technique du slot sur lequel poser le module
+                    type: string
+                date:
+                    format: date-time
+                    description: Date
+                    type: string
+        StatutOffre:
+            description: Statut de l'offre
+            enum:
+                - OUVERTE
+                - FERMEE
+                - ABANDON
+            type: string
+        Module:
+            type: object
+            properties:
+                id:
+                    format: uuid
+                    description: Identifiant technique du module
+                    type: string
+                idPlanete:
+                    format: uuid
+                    description: Identifiant technique de la planète sur laquelle le module est posé
+                    type: string
+                paramModule:
+                    $ref: '#/components/schemas/ParamModule'
+                proprietaire:
+                    format: uuid
+                    description: Id de l'équipe propriétaire de module
+                    type: string
+        ParamModule:
+            type: object
+            properties:
+                id:
+                    format: uuid
+                    description: Identifiant technique du param module
+                    type: string
+                pointDeVie:
+                    description: Point de vie du module
+                    type: integer
+                attaque:
+                    description: attaque du module de base
+                    type: integer
+                nombreSlotsOccupes:
+                    description: nombre de slots occupés pour module
+                    type: integer
+                typeModule:
+                    $ref: '#/components/schemas/TypeModule'
+                listeVaisseauxConstructible:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/TypeVaisseaux'
+                asset:
+                    type: string
+        TypeModule:
+            description: Type de Module
+            enum:
+                - DEFENSE_PLANETAIRE
+                - DECHARGEMENT_RESSOURCE
+                - CONSTRUCTION_VAISSEAUX
+                - CONSTRUCTION_VAISSEAUX_AVANCEE
+                - GOUVERNANCE_PLANETAIRE
+                - FORTERESSE
+            type: string
+        PlanVaisseau:
+            type: object
+            properties:
+                id:
+                    description: Identifiant technique du plan
+                    type: string
+                nom:
+                    description: Nom du plan
+                    type: string
+                typeVaisseau:
+                    $ref: '#/components/schemas/TypeVaisseaux'
+        ReponseAction:
+            description: Reponse envoyé lors d'une action
+            type: object
+            properties:
+                ressource:
+                    description: Quantité de Ressource obtenu
+                    type: integer
+                typeRessource:
+                    $ref: '#/components/schemas/NomRessource'
+                    description: Type de ressource obtenu
+                message:
+                    description: Message de retour générique des APIs
+                    type: string
+        OffreVenteJoueur:
+            required:
+                - typeObjet
+            type: object
+            properties:
+                idObjet:
+                    format: uuid
+                    description: Identifiant technique de l'objet
+                    type: string
+                prix:
+                    description: prix de l'objet
+                    type: integer
+                publique:
+                    description: indique si l'offre est publique
+                    type: boolean
+                visiblePar:
+                    description: Liste des ids des équipes qui peuvent voir l'offre si elle n'est pas publique
+                    type: array
+                    items:
+                        type: string
+                typeObjet:
+                    description: Type de l'objet (PLAN ou MODULE)
+                    enum:
+                        - MODULE
+                        - PLAN
+                    type: string
+        OffreVente:
+            required:
+                - typeObjet
+            type: object
+            properties:
+                idOffre:
+                    format: uuid
+                    description: Identifiant technique de l'offre
+                    type: string
+                idObjet:
+                    format: uuid
+                    description: Identifiant technique de l'objet
+                    type: string
+                prix:
+                    description: prix de l'objet
+                    type: integer
+                idVendeur:
+                    format: uuid
+                    description: Identifiant technique du vendeur
+                    type: string
+                statut:
+                    $ref: '#/components/schemas/StatutOffre'
+                dateMiseEnVente:
+                    format: date-time
+                    description: Date de mise en vente
+                    type: string
+                publique:
+                    description: indique si l'offre est publique
+                    type: boolean
+                dateDisponibilite:
+                    format: date-time
+                    description: Date de mise a disposition de l'offre
+                    type: string
+                typeObjet:
+                    description: ''
+                    enum:
+                        - MODULE
+                        - PLAN
+                    type: string
+                module:
+                    $ref: '#/components/schemas/Module'
+                    description: Les informations du module en vente
+                plan:
+                    $ref: '#/components/schemas/PlanVaisseau'
+                    description: Les informations sur le plan
+    responses:
+        ErreurRessourceNonTrouve:
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/ErreurAPI'
+                    examples:
+                        Erreur:
+                            value:
+                                code: '24'
+                                message: La ressource demandée n'existe pas
+                                timestamp: '2018-02-10T09:30:20Z'
+            description: Erreur en cas d'appel à une ressource qui n'existe pas
+        ErreurAccesNonAuthentifie:
+            content:
+                application/json:
+                    examples:
+                        Accès non authentifié:
+                            value:
+                                code: '19'
+                                message: Vous n'êtes pas authentifié
+                                timestamp: '2025-02-01T14:41:36'
+            description: Erreur générique en cas d'accès non authentifié à une API
+        ErreurAccesDroit:
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/ErreurAPI'
+                    examples:
+                        ErreurAccesDroit:
+                            value:
+                                code: '10'
+                                message: Vous n'avez pas les accès à cette ressource
+                                timestamp: '2025-02-01T14:41:36'
+            description: Erreur en cas de manque de droits lors de l'accès à une ressource
+tags:
+    -
+        name: Equipes
+        description: Opérations sur les équipes
+    -
+        name: Monde
+        description: Opérations sur le monde
+    -
+        name: Vaisseaux
+        description: Opérations sur les Vaisseaux
+    -
+        name: Marketplace
+        description: Marketplace
+    -
+        name: Regles
+        description: Règles du jeu
+    -
+        name: Modules
+        description: Opération sur les modules
