@@ -7,7 +7,7 @@ VAISSEAU_ID = "5afcf80d-41ea-4943-86ec-19d553cead0b" # On va utiliser ton Chasse
 
 # La Mine
 MINE_X = 19
-MINE_Y = 2
+MINE_Y = 3
 
 # Ta Base pour déposer
 BASE_X = 17

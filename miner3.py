@@ -6,8 +6,8 @@ import time
 VAISSEAU_ID = "2779b6b2-b403-40e4-ba79-c17fa10741f7" # On va utiliser ton Chasseur 1 pour miner !
 
 # La Mine
-MINE_X = 19
-MINE_Y = 2
+MINE_X = 18
+MINE_Y = 0
 
 # Ta Base pour déposer
 BASE_X = 17
