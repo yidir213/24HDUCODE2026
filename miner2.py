@@ -30,14 +30,14 @@ def gerer_action(succes, reponse):
     """Gère le cooldown ou les erreurs de déplacement/action"""
     if succes:
         print("✅ Succès !")
-        time.sleep(20)
+        time.sleep(24)
         return True
     
     reponse_str = str(reponse).lower()
     print(reponse_str)
     if "indisponible" in reponse_str or "disponibilit" in reponse_str or "30" in reponse_str:
-        print("⏳ Cooldown... attente de 10s.")
-        time.sleep(10)
+        print("⏳ Cooldown... attente de 20s.")
+        time.sleep(24)
         return False # Faux, on n'a pas réussi l'action, il faut réessayer
     elif "obstacle" in reponse_str or "inaccessible" in reponse_str:
         print("🧱 Obstacle détecté.")

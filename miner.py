@@ -6,8 +6,8 @@ import time
 VAISSEAU_ID = "44b853cb-94e9-4d62-b54d-2c08d6d0ce19" # On va utiliser ton Chasseur 1 pour miner !
 
 # La Mine
-MINE_X = 16
-MINE_Y = 11
+MINE_X = 19
+MINE_Y = 2
 
 # Ta Base pour déposer
 BASE_X = 17
@@ -33,9 +33,10 @@ def gerer_action(succes, reponse):
         return True
     
     reponse_str = str(reponse).lower()
+    print(reponse_str)
     if "indisponible" in reponse_str or "disponibilit" in reponse_str or "30" in reponse_str:
-        print("⏳ Cooldown... attente de 10s.")
-        time.sleep(10)
+        print("⏳ Cooldown... attente de 20s.")
+        time.sleep(20)
         return False # Faux, on n'a pas réussi l'action, il faut réessayer
     elif "obstacle" in reponse_str or "inaccessible" in reponse_str:
         print("🧱 Obstacle détecté.")
@@ -48,7 +49,6 @@ def gerer_action(succes, reponse):
 # --- BOUCLE PRINCIPALE ---
 while True:
     vaisseau = api.get_vaisseau(token, VAISSEAU_ID)
-    
     # --- SECURITÉ RÉSEAU ---
     if vaisseau is None:
         print("🔌 Le serveur ne répond pas. Nouvelle tentative dans 5 secondes...")
@@ -78,9 +78,11 @@ while True:
             print("⛏️ En orbite de la mine. Récolte en cours...")
             succes, reponse = api.envoyer_ordre(token, VAISSEAU_ID, "RECOLTER", cible_x, cible_y)
             gerer_action(succes, reponse)
+            time.sleep(24)
         else:
             print("💰 En orbite de la base. Dépôt des ressources...")
             succes, reponse = api.envoyer_ordre(token, VAISSEAU_ID, "DEPOSER", cible_x, cible_y)
+            time.sleep(24)
             gerer_action(succes, reponse)
     else:
         # Navigation vers la cible

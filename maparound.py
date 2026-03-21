@@ -2,8 +2,6 @@ import api
 
 #VAISSEAU_ID = "7c20d020-a9db-4625-bd74-d8e8e7dc2ca4" 
 
-dist = 3
-
 token = api.get_token()
 
 if not token:
@@ -42,5 +40,5 @@ def print_map_matrix(token, v_x, v_y, dist):
 
 # Utilisation
 v_x, v_y = 17,2
-dist = 3
+dist = 8
 print_map_matrix(token, v_x, v_y, dist)
