@@ -3,11 +3,11 @@ import navigation
 import time
 
 # --- CONFIGURATION ---
-VAISSEAU_ID = "0af0a8de-6226-4fa4-a177-c9d81be73594" # On va utiliser ton Chasseur 1 pour miner !
+VAISSEAU_ID = "12f48710-9258-4029-a912-4846ed8cb945" # On va utiliser ton Chasseur 1 pour miner !
 
 # La Mine
-MINE_X = 13
-MINE_Y = 4
+MINE_X = 0
+MINE_Y = 0
 
 # Ta Base pour déposer
 BASE_X = 17
@@ -19,17 +19,27 @@ ETAT_RETOURNER_BASE = 1
 etat_actuel = ETAT_ALLER_MINER
 
 
-def planete(x,y):
+def empty(x,y):
 
     v_x, v_y = 19,2
     dist = 0
 
     var = api.get_map(token, f"{v_x-dist},{v_x+dist}",f"{v_y-dist},{v_y+dist}")
-    return var[0]['planete']['mineraiDisponible']
+    return var[0]['planete']['mineraiDisponible'] == 0 
 
-def closest(x,y):
-    var = get_planetes_minerais(token)
-    return var[0]
+def closest():
+    v_x, v_y = 17,2
+    dist = 4
+
+    var = api.get_map(token, f"{v_x-dist},{v_x+dist}",f"{v_y-dist},{v_y+dist}")
+    mini = (0,0)
+    for i in var:
+        if i['planete']['mineraiDisponible'] != 0:
+            if max(abs(17 - i['planete']['coord_x']), abs(2 - i['planete']['coord_y'])) < max(abs(17 - mini[0]), abs(2 - mini[1])):
+                mini = i['planete']['coord_x'],i['planete']['coord_y']
+    print(mini)
+    return mini
+        
 
 print("🚀 Démarrage du Bot Mineur...")
 token = api.get_token()
@@ -81,7 +91,7 @@ while True:
         print("🔄 Soute vide ! Reprise du minage.")
         etat_actuel = ETAT_ALLER_MINER
     
-    if planete(MINE_X,MINE_Y):
+    if empty(MINE_X,MINE_Y):
         MINE_X,MINE_Y = closest() 
 
     # --- ACTIONS ---
@@ -100,6 +110,7 @@ while True:
             gerer_action(succes, reponse)
     else:
         # Navigation vers la cible
+        print(f"target:{cible_x };{cible_y}")
         meilleurs_voisins = navigation.obtenir_voisins_possibles(v_x, v_y, cible_x, cible_y)
         for next_x, next_y in meilleurs_voisins:
             print(f"Déplacement vers X={next_x}, Y={next_y}...")

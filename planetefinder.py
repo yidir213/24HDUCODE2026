@@ -20,5 +20,5 @@ var = api.get_map(token, f"{v_x-dist},{v_x+dist}",f"{v_y-dist},{v_y+dist}")
 for i in var:
     if i['planete']['description'] !=  'Ce secteur est bien vide':
 
-        print(i['planete']['mineraiDisponible'])
+        print(i['planete'])
         
