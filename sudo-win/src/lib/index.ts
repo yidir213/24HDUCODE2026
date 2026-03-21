@@ -106,4 +106,8 @@ export class Api {
 	static async get_equipe_vaisseaux(id: string): Promise<VaisseauDetail[]> {
 		return Api.request('GET', `equipes/${id}/vaisseaux`);
 	}
+
+	static async get_equipe_vaisseaux(id: string): Promise<VaisseauDetail[]> {
+		return Api.request('GET', `equipes/${id}/vaisseaux`);
+	}
 }
