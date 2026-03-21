@@ -9,4 +9,4 @@ if not token:
     exit()
 
 
-print(api.get_info_equipe(token))
+print(api.get_vaisseaux(token))

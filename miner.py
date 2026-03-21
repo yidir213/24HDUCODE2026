@@ -3,7 +3,7 @@ import navigation
 import time
 
 # --- CONFIGURATION ---
-VAISSEAU_ID = "44b853cb-94e9-4d62-b54d-2c08d6d0ce19" # On va utiliser ton Chasseur 1 pour miner !
+VAISSEAU_ID = "5afcf80d-41ea-4943-86ec-19d553cead0b" # On va utiliser ton Chasseur 1 pour miner !
 
 # La Mine
 MINE_X = 19
@@ -29,14 +29,14 @@ def gerer_action(succes, reponse):
     """Gère le cooldown ou les erreurs de déplacement/action"""
     if succes:
         print("✅ Succès !")
-        time.sleep(20)
+        time.sleep(24)
         return True
     
     reponse_str = str(reponse).lower()
     print(reponse_str)
     if "indisponible" in reponse_str or "disponibilit" in reponse_str or "30" in reponse_str:
         print("⏳ Cooldown... attente de 20s.")
-        time.sleep(20)
+        time.sleep(24)
         return False # Faux, on n'a pas réussi l'action, il faut réessayer
     elif "obstacle" in reponse_str or "inaccessible" in reponse_str:
         print("🧱 Obstacle détecté.")
@@ -78,11 +78,9 @@ while True:
             print("⛏️ En orbite de la mine. Récolte en cours...")
             succes, reponse = api.envoyer_ordre(token, VAISSEAU_ID, "RECOLTER", cible_x, cible_y)
             gerer_action(succes, reponse)
-            time.sleep(24)
         else:
             print("💰 En orbite de la base. Dépôt des ressources...")
             succes, reponse = api.envoyer_ordre(token, VAISSEAU_ID, "DEPOSER", cible_x, cible_y)
-            time.sleep(24)
             gerer_action(succes, reponse)
     else:
         # Navigation vers la cible
