@@ -1,5 +1,5 @@
-import api
 import requests
+import api
 
 URL_API = "http://37.187.156.222:8080"
 
@@ -9,7 +9,7 @@ token = api.get_token()
 if token:
     headers = {'Authorization': f'Bearer {token}'}
     
-    # On récupère TOUTES les équipes d'un coup
+    # On récupère TOUTES les équipes d'un coup grâce à l'endpoint /equipes
     reponse = requests.get(f"{URL_API}/equipes", headers=headers)
     
     if reponse.status_code == 200:
@@ -21,13 +21,19 @@ if token:
         for equipe in equipes:
             nom_equipe = equipe.get('nom', 'Inconnu')
             
-            # 1. Chercher les points dans les ressources
+            # On cherche les points, crédits et vaisseaux dans les ressources
             points = 0
+            credits = 0
+            vaisseaux = 0
+            
             for ressource_data in equipe.get('ressources', []):
-                # On cherche la ressource dont le nom est "POINT"
-                if ressource_data.get('ressource', {}).get('nom') == 'POINT':
+                nom_res = ressource_data.get('ressource', {}).get('nom')
+                if nom_res == 'POINT':
                     points = ressource_data.get('quantite', 0)
-                    break
+                elif nom_res == 'CREDIT':
+                    credits = ressource_data.get('quantite', 0)
+                elif nom_res == 'VAISSEAU':
+                    vaisseaux = ressource_data.get('quantite', 0)
             
             # 2. Chercher les planètes contrôlées
             planetes = equipe.get('planetes', [])
@@ -37,6 +43,8 @@ if token:
             classement.append({
                 'nom': nom_equipe,
                 'points': points,
+                'credits': credits,
+                'vaisseaux': vaisseaux,
                 'nb_planetes': len(planetes),
                 'noms_planetes': noms_planetes
             })
@@ -45,16 +53,23 @@ if token:
         classement.sort(key=lambda x: x['points'], reverse=True)
         
         # --- AFFICHAGE ---
-        print("\n🏆 --- CLASSEMENT ACTUEL DES 24H DU CODE --- 🏆")
+        print("\n" + "="*70)
+        print("🏆 --- CLASSEMENT ACTUEL DES 24H DU CODE --- 🏆".center(70))
+        print("="*70)
+        print(f"{'#':<3} | {'Nom Equipe':<25} | {'Points':<8} | {'Credits':<8} | {'Vaisseaux':<9}")
+        print("-" * 70)
+        
         for index, data in enumerate(classement):
             position = index + 1
-            # Affichage de base
-            print(f"#{position} | {data['nom']} : {data['points']} points")
             
-            # Si l'équipe a des planètes, on les affiche
+            # Affichage en colonne pour que ça soit propre
+            prefix = "👉 " if "Sudo Win" in data['nom'] else "   "
+            print(f"{prefix}{position:<2} | {data['nom']:<25} | {data['points']:<8} | {data['credits']:<8} | {data['vaisseaux']:<9}")
+            
+            # Options: afficher les planètes contrôlées
             if data['nb_planetes'] > 0:
-                print(f"      🌍 Planètes contrôlées ({data['nb_planetes']}) : {', '.join(data['noms_planetes'])}")
-            print("-" * 50)
+                print(f"      🌍 Planètes ({data['nb_planetes']}) : {', '.join(data['noms_planetes'])}")
+            print("-" * 70)
             
     else:
         print("❌ Erreur lors de la récupération des données :", reponse.text)
