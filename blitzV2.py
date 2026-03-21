@@ -29,7 +29,7 @@ for cible in CIBLES:
         # 1. SI ON EST À PORTÉE (Adjacents) -> ON ATTAQUE !
         if navigation.est_adjacent(curr_x, curr_y, cible['x'], cible['y']):
             print(f"🎯 À portée de {cible['nom']} ! Feu (ATTAQUER)...")
-            success, resp = api.envoyer_ordre(token, VAISSEAU_ID, "ATTAQUER", cible['x'], cible['y'])
+            success, resp = api.envoyer_ordre(token, VAISSEAU_ID, "CONQUERIR", cible['x'], cible['y'])
             
             if success:
                 print("💥 Frappe réussie ! Les défenses faiblissent. (Recharge : 15s)")
