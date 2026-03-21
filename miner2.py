@@ -7,8 +7,8 @@ VAISSEAU_ID = "7c20d020-a9db-4625-bd74-d8e8e7dc2ca4" # On va utiliser ton Chasse
 
 
 # La Mine
-MINE_X = 16
-MINE_Y = 11
+MINE_X = 17
+MINE_Y = 5
 
 # Ta Base pour déposer
 BASE_X = 17
@@ -34,6 +34,7 @@ def gerer_action(succes, reponse):
         return True
     
     reponse_str = str(reponse).lower()
+    print(reponse_str)
     if "indisponible" in reponse_str or "disponibilit" in reponse_str or "30" in reponse_str:
         print("⏳ Cooldown... attente de 10s.")
         time.sleep(10)
