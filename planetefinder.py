@@ -12,7 +12,8 @@ if not token:
 
 
 #vaisseau = api.get_vaisseau(token, VAISSEAU_ID)
-v_x, v_y = 17,4
+#v_x, v_y = vaisseau['positionX'], vaisseau['positionY']
+v_x, v_y = 17,2
 
 var = api.get_map(token, f"{v_x-dist},{v_x+dist}",f"{v_y-dist},{v_y+dist}")
 
