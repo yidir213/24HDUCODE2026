@@ -3,7 +3,7 @@ import navigation
 import time
 
 # --- CONFIGURATION ---
-VAISSEAU_ID = "5afcf80d-41ea-4943-86ec-19d553cead0b" # On va utiliser ton Chasseur 1 pour miner !
+VAISSEAU_ID = "0af0a8de-6226-4fa4-a177-c9d81be73594" # On va utiliser ton Chasseur 1 pour miner !
 
 # La Mine
 MINE_X = 13
