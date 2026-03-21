@@ -62,7 +62,7 @@ export type Equipe = {
 	planetes: Planette[];
 	type: 'PRO' | 'ETU';
 	ressources: {
-		ressouce: Ressource;
+		ressource: Ressource;
 		quantite: number;
 	}[];
 };
