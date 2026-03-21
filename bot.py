@@ -290,5 +290,5 @@ if token:
     #get_market_achat(token, 'e449077f-ead2-420d-a152-a80a36aa88ab')
     #get_supp_module(token, id_module_dech)
     #get_put_module(token, id_module_dech, get_planet_id_from_coord(token, 6,2))
-    #defendre_planete_1(token, 15, 15)
-    #defendre_planete_2(token, 23, 16)
+    defendre_planete_1(token, 15, 15)
+    defendre_planete_2(token, 23, 16)
