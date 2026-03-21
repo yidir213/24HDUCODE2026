@@ -32,6 +32,10 @@
 
 					current_tile.tile = tile;
 
+					if (tile.proprietaire.vaisseaux.length) {
+						console.log(tile.proprietaire);
+					}
+
 					tile_map.set(`${tile.coord_x}:${tile.coord_y}`, { ...current_tile });
 				}
 			}
@@ -78,13 +82,16 @@
 					]}
 					style={`translate: ${tile.tile.coord_x * 100}% ${tile.tile.coord_y * 100}%;`}
 				>
-					<img
-						class="absolute top-0 left-0 h-full w-full border-none"
-						src={tile.tile.planete?.modelePlanete.typePlanete == 'CHAMPS_ASTEROIDES'
-							? '/assets_2d/planets/champ_asteroides/planet12.svg'
-							: `/assets_2d/planets/${tile.tile.planete?.modelePlanete.typePlanete.toLowerCase()}/${tile.tile.planete?.modelePlanete.biome.toLowerCase()}.svg`}
-						alt=""
-					/>
+					{#if tile.tile.planete?.modelePlanete.typePlanete != 'VIDE'}
+						<img
+							class="absolute top-0 left-0 h-full w-full"
+							src={tile.tile.planete?.modelePlanete.typePlanete == 'CHAMPS_ASTEROIDES'
+								? '/assets_2d/planets/champ_asteroides/planet12.svg'
+								: `/assets_2d/planets/${tile.tile.planete?.modelePlanete.typePlanete.toLowerCase()}/${tile.tile.planete?.modelePlanete.biome.toLowerCase()}.svg`}
+							alt=""
+						/>
+					{/if}
+
 					{#if tile.tile.proprietaire.nom}
 						<p class="absolute top-0 left-0 h-full w-full text-xs">
 							{tile.tile.proprietaire.nom}
@@ -92,8 +99,8 @@
 					{/if}
 					{#if tile.vaisseau}
 						<img
-							class="absolute top-0 left-0 h-full w-full border-none"
-							src={`/assets_2d/vaisseaux_2D/${tile.vaisseau.nom.toLowerCase().replaceAll('é', 'e').replaceAll(' ', '_').replaceAll('1', '2').replaceAll('0', '1')}.png`}
+							class="absolute top-0 left-0 h-full w-full"
+							src={`/assets_2d/vaisseaux_2D/${tile.vaisseau.type.asset}.png`}
 							alt=""
 						/>
 					{/if}
