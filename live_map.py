@@ -121,10 +121,22 @@ def fetch_data_loop():
                     v_nom = "PNJs"
                     v_coul = "#FFFFFF"
                     if prop and isinstance(prop, dict):
+                        # Essayer par nom d'abord (comme les planètes)
                         v_name = prop.get("nom")
                         if v_name and v_name in equipe_by_name:
                             v_nom = v_name
                             v_coul = equipe_by_name[v_name]
+                        else:
+                            # Fallback: essayer par idEquipe
+                            v_id = prop.get("idEquipe")
+                            if v_id and v_id in equipes_dict:
+                                v_nom = equipes_dict[v_id]["nom"]
+                                v_coul = equipes_dict[v_id]["couleur"]
+                    elif isinstance(prop, str):
+                        v_id = prop
+                        if v_id and v_id in equipes_dict:
+                            v_nom = equipes_dict[v_id]["nom"]
+                            v_coul = equipes_dict[v_id]["couleur"]
                         
                     vaisseaux_data.append({
                         "nom": vaisseau.get("nom", "V"), "equipe": v_nom, "couleur": v_coul,
@@ -354,7 +366,7 @@ html_template = """
         viewport.addEventListener('wheel', (e) => {
             e.preventDefault();
             const delta = e.deltaY > 0 ? -0.15 : 0.15;
-            scale = Math.min(5, Math.max(0.7, scale + delta));
+            scale = Math.min(5, Math.max(1.0, scale + delta));
             applyTransform();
         }, { passive: false });
         
