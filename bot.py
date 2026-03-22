@@ -4,7 +4,7 @@ import json
 USERNAME = "sudo-win" 
 PASSWORD = "m79JCCsNtGUhfnpfmcXR" 
 TEAM_ID = "b690b256-329c-4e91-905d-b7e0fcbd801c"
-ACCESS_TOKEN = "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJvVW1FanpodjRMUXZETTJNZTBFcldxeFItUFQwR3lKN3p6bGFUeW1ROEY4In0.eyJleHAiOjE3NzQxMzU2NDYsImlhdCI6MTc3NDEzMjA0NiwianRpIjoib25ydHJvOjY5MjA4ZjUzLTAzNTMtMjYxMC03OGY4LTdhYTBkODkwODYzNiIsImlzcyI6Imh0dHA6Ly8zNy4xODcuMTU2LjIyMjo4MDgxL3JlYWxtcy8yNGhjb2RlIiwiYXVkIjoiYWNjb3VudCIsInN1YiI6IjQwOWU0NzJhLTYxNDktNDZjYS1hNDNmLThhNDYzYmY3ZjE0NiIsInR5cCI6IkJlYXJlciIsImF6cCI6InZhaXNzYWxzLWJhY2tlbmQiLCJzaWQiOiItWUgyU0dHZVdjZkF5bWZNcU1Kdi05eDciLCJhY3IiOiIxIiwiYWxsb3dlZC1vcmlnaW5zIjpbImh0dHA6Ly8zNy4xODcuMTU2LjIyMjo5MjAwIiwiaHR0cDovLzM3LjE4Ny4xNTYuMjIyOjkxMDAiLCJodHRwOi8vbG9jYWxob3N0OjQyMDAiXSwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbIm9mZmxpbmVfYWNjZXNzIiwidW1hX2F1dGhvcml6YXRpb24iLCJkZWZhdWx0LXJvbGVzLTI0aGNvZGUiLCJ1c2VyIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJwcm9maWxlIGVtYWlsIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInRlYW1faWQiOiJiNjkwYjI1Ni0zMjljLTRlOTEtOTA1ZC1iN2UwZmNiZDgwMWMiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJzdWRvLXdpbiJ9.nYbHduc7L1en8TJFCGd4g8HPXGqdUJQd1xh7DVCn-bg5w7oX9ZSIijlI1b-DOAi9K3jpoprrQleT5Hdj6Smb-GCZLTMU__ulWY34l-S-vVYMcZU6GyiXnpN2efQTQ16ETI_thkD0OxpQdFGc_htBn_kPwftkww6lXl5v23VFIHyJ_Pre-cZNi2LazpF4zEd4BrCht8cVatrwPVVDxt01zo1QFGzIY5ZLQTBiYwi6qeOsOxRGQo-WWrUk59lcQiy7gv0R65LJUwhgaCw1CC_kNGlAGUkLmNsJ1x3UpLBrPqAP_vaPVoKl50QN5h4lEkUbO7i-KQqOZ838VsObVEkHtQ"
+ACCESS_TOKEN = "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJvVW1FanpodjRMUXZETTJNZTBFcldxeFItUFQwR3lKN3p6bGFUeW1ROEY4In0.eyJleHAiOjE3NzQxNDYzMDksImlhdCI6MTc3NDE0MjcwOSwianRpIjoib25ydHJvOmE0MjFmYTg3LTc5YzQtNDgxZC1iNzVkLWY2NjdkNjcxYjJiNCIsImlzcyI6Imh0dHA6Ly8zNy4xODcuMTU2LjIyMjo4MDgxL3JlYWxtcy8yNGhjb2RlIiwiYXVkIjoiYWNjb3VudCIsInN1YiI6IjQwOWU0NzJhLTYxNDktNDZjYS1hNDNmLThhNDYzYmY3ZjE0NiIsInR5cCI6IkJlYXJlciIsImF6cCI6InZhaXNzYWxzLWJhY2tlbmQiLCJzaWQiOiJBaExta09Ud1ZkUlFYTjRXMFR0cWhreXIiLCJhY3IiOiIxIiwiYWxsb3dlZC1vcmlnaW5zIjpbImh0dHA6Ly8zNy4xODcuMTU2LjIyMjo5MjAwIiwiaHR0cDovLzM3LjE4Ny4xNTYuMjIyOjkxMDAiLCJodHRwOi8vbG9jYWxob3N0OjQyMDAiXSwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbIm9mZmxpbmVfYWNjZXNzIiwidW1hX2F1dGhvcml6YXRpb24iLCJkZWZhdWx0LXJvbGVzLTI0aGNvZGUiLCJ1c2VyIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJwcm9maWxlIGVtYWlsIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInRlYW1faWQiOiJiNjkwYjI1Ni0zMjljLTRlOTEtOTA1ZC1iN2UwZmNiZDgwMWMiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJzdWRvLXdpbiJ9.Uy4qEHQgLmqB6P0Mf_zOIihclD4YPHZh4EEZMk5bWRSSQmDq6xjwxuyHklIUKOXKlKrGYVF84Q0bQ-PUq2oeaYIDkKEWl7qmQQto3TUuNAqfommG3LTMCy-1BFR3H8AE3qP4lgyLtzVJxiXY5CELWFgEnLx856j0s7XVMnepE3z9WfZ-hixqUsMbuBfeHCyYFSyY25cqK2SvJzDuEariSlk0qn_VMfYGQANWU8x4r9O8mbrWKhOtpiC8odOhVKBfRlZBL_f_qyMefeGxv4zN6ytaUA7Qnk204RPTqODJZc4OPxQ54kI9ZRhBXr7gI-v2ceOoTcFD3l5_I3BAO27Y_Q"
 
 URL_AUTH = "http://37.187.156.222:8081/realms/24hcode/protocol/openid-connect/token"
 URL_API = "http://37.187.156.222:8080"
@@ -170,7 +170,7 @@ def get_build_vaisseau(token, id_type_vaisseau, id_planete):
     url = f"{URL_API}/equipes/{TEAM_ID}/vaisseau/construire"
     headers = {'Authorization': f'Bearer {token}'}
     body = {
-        "nom": "Sudo Mino",
+        "nom": "Sudo Missile",
         "idTypeVaisseau": id_type_vaisseau,
         "idPlanete": id_planete
     }
@@ -235,6 +235,11 @@ def defendre_planete_2(token, x, y):
     get_put_module(token, id_module_def_2, id_planete)
     get_put_module(token, id_module_fort_2, id_planete)
 
+def proteger_planete(token, x, y):
+    id_planete = get_planet_id_from_coord(token, x, y)
+    get_supp_module(token, id_module_gouv)
+    get_put_module(token, id_module_gouv, id_planete)
+
 def espionnage(token, coord_x, coord_y):
     url = f"{URL_API}/monde/map?x_range={coord_x},{coord_x}&y_range={coord_y},{coord_y}"
     headers = {'Authorization': f'Bearer {token}'}
@@ -256,6 +261,7 @@ id_type_cargLeg = "7833d68a-67dc-4ba5-990f-f8c44980ee8d"
 id_type_chassLou = "d9c8e5b0-8a1e-4c3b-9f2c-5f7e8a9c6d4f"
 id_type_cargLou = "ad34ee4a-42e6-4542-b1b4-232c040e927a"
 
+
 id_offre_plan_cargLeg = '5c1d55bd-ed79-4544-9cd2-a96e05b84c95'
 id_offre_plan_chassLou = '9b906b22-6680-49f0-805a-d1a95761f6d4'
 id_offre_plan_cargLou = 'e15dc807-1f50-4711-a53d-f3945d333fa7'
@@ -266,6 +272,7 @@ id_offre_modal_recup_ress = '18054456-a9c7-44a6-936d-afaff92f12ab'
 id_planet_build_chassLou = '2c463bde-30c4-4a03-9640-5b83e353f34b'
 
 id_module_gouv = '6d98f508-cfd4-4f1c-9212-049a18f7f0d3'
+id_module_gouv_2 = 'ebd44147-56c6-4572-92f6-ead4e6af1b33'
 id_module_dech = 'bf6f0083-3379-4310-8808-28f971616abd'
 id_module_constr_av = 'a29e57e8-b515-4c02-9bf6-c2f59a16bff5'
 id_module_def_1 = 'a9f1b262-0030-443f-8bce-78dacae169a6'
@@ -275,7 +282,7 @@ id_module_fort_2 = 'f38fb6dd-a639-4a51-b62e-68f0e69388f8'
 
 
 # --- EXECUTION ---
-token = ACCESS_TOKEN
+token = get_token()
 if token:
     #mes_vaisseaux = get_mes_vaisseaux(token)
     #get_info_equipe(token)
@@ -283,12 +290,13 @@ if token:
     #get_info_all_equipe(token)
     #print(get_planetes_minerais(token))
     #get_plans_equipe(token)
-    #get_build_vaisseau(token, id_type_chassLou, id_planet_build_chassLou)
+    #get_build_vaisseau(token, id_type_chassLou, get_planet_id_from_coord(token, 18,8))
     #espionnage(token, 37, 55)
     #print(get_planet_id_from_coord(token, 37, 55))
     #get_market(token)
-    #get_market_achat(token, 'e449077f-ead2-420d-a152-a80a36aa88ab')
+    #get_market_achat(token, '938cb760-28e3-40c9-b88c-a08d69a3a502')
     #get_supp_module(token, id_module_dech)
-    #get_put_module(token, id_module_dech, get_planet_id_from_coord(token, 6,2))
-    defendre_planete_1(token, 15, 15)
-    defendre_planete_2(token, 23, 16)
+    #get_put_module(token, id_module_dech, get_planet_id_from_coord(token, 16,10))
+    defendre_planete_1(token, 1, 33) #forteresse + defense planétaire
+    defendre_planete_2(token, 37, 7) #forteresse + defense planétaire
+    #proteger_planete(token, 24, 15) #gouvernance planétaire
