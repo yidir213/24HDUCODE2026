@@ -3,14 +3,11 @@ import navigation
 import time
 
 # --- CONFIGURATION ---
-VAISSEAU_ID = "9d2d34f1-c5de-4d9d-ac91-376535e7cdf5"
+VAISSEAU_ID = "0ba18a48-08ec-489d-9e5d-48f30c0037cc"
 
 CIBLES = [
-     
-       {"nom": "yahya 6", "x": 3, "y": 7},
-       {"nom": "yahya 6", "x": 0, "y": 31},
-       {"nom": "yahya 6", "x": 1, "y": 33},
-       {"nom": "yahya 6", "x": 2, "y": 34},
+       {"nom": "yahya 24", "x": 41, "y": 3},
+       
 ]
 
 # --- INITIALISATION ---
@@ -86,8 +83,9 @@ def deplacer_vers_cible(curr_x, curr_y, cible):
             return
 
         if "indisponible" in str(resp).lower():
+            print(str(resp).lower())
             print("⏳ Cooldown actif.")
-            time.sleep(15)
+            time.sleep(35)
             return
 
         print(f"🧱 Obstacle en ({next_x}, {next_y})")

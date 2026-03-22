@@ -3,15 +3,15 @@ import navigation
 import time
 
 # --- CONFIGURATION ---
-VAISSEAU_ID = "ccad5233-32ee-4506-b113-8fa455652781"
+VAISSEAU_ID = "e271f93d-b15a-4d41-be7a-de71a76de412"
 
 CIBLES = [
-   # {"nom": "yahya 6", "x": 22, "y": 10},
-     {"nom": "yahya 6", "x": 3, "y":26},
-       {"nom": "yahya 6", "x": 5, "y":26},
-         {"nom": "yahya 6", "x": 6, "y":27},
-          {"nom": "yahya 6", "x": 5, "y":33},
-           {"nom": "yahya 6", "x": 7, "y":32},
+   {"nom": "yahya 6", "x": 41, "y": 4},
+     {"nom": "yahya 6", "x": 41, "y":4},
+
+   {"nom": "yahya 6", "x": 39, "y": 2},
+     {"nom": "yahya 6", "x": 41, "y":2},
+      
 ]
 
 # --- INITIALISATION ---

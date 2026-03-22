@@ -290,13 +290,13 @@ if token:
     #get_info_all_equipe(token)
     #print(get_planetes_minerais(token))
     #get_plans_equipe(token)
-    #get_build_vaisseau(token, id_type_chassLou, get_planet_id_from_coord(token, 18,8))
+    get_build_vaisseau(token, id_type_chassLou, get_planet_id_from_coord(token, 18,8))
     #espionnage(token, 37, 55)
     #print(get_planet_id_from_coord(token, 37, 55))
     #get_market(token)
     #get_market_achat(token, '938cb760-28e3-40c9-b88c-a08d69a3a502')
     #get_supp_module(token, id_module_dech)
     #get_put_module(token, id_module_dech, get_planet_id_from_coord(token, 16,10))
-    defendre_planete_1(token, 1, 33) #forteresse + defense planétaire
-    defendre_planete_2(token, 37, 7) #forteresse + defense planétaire
+    #defendre_planete_1(token, 1, 33) #forteresse + defense planétaire
+    #defendre_planete_2(token, 37, 7) #forteresse + defense planétaire
     #proteger_planete(token, 24, 15) #gouvernance planétaire
