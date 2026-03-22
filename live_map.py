@@ -32,7 +32,11 @@ def fetch_data_loop():
             for i, e in enumerate(equipes):
                 e_id = e.get("idEquipe")
                 nom_equipe = e.get("nom", "Inconnu")
-                coul = colors[i % len(colors)]
+                
+                if "Sudo" in nom_equipe and "Win" in nom_equipe:
+                    coul = "#00BFFF"  # Bleu Sky
+                else:
+                    coul = colors[i % len(colors)]
                 
                 equipes_dict[e_id] = {"nom": nom_equipe, "couleur": coul}
                 equipe_by_name[nom_equipe] = coul
@@ -61,6 +65,7 @@ def fetch_data_loop():
                     "points": points,
                     "credits": credits,
                     "vaisseaux": vaisseaux_compte,
+                    "planetes": 0,
                     "couleur": coul
                 })
             
@@ -146,6 +151,10 @@ def fetch_data_loop():
                         "x": x, "y": y, "minerai": vaisseau.get("mineraiTransporte", 0),
                         "pv": vaisseau.get("pointDeVie", 0)
                     })
+                    
+            # Recalculate planetes based on map data
+            for l in leaderboard_data:
+                l["planetes"] = sum(1 for p in planetes_data.values() if p["equipe"] == l["nom"])
                     
             latest_data = {
                 "planetes": planetes_data,
@@ -340,9 +349,9 @@ html_template = """
             <div class="leaderboard">
                 <h2>🏆 classement Live</h2>
                 <table>
-                    <thead><tr><th>Équipe</th><th>Points</th><th>Crédits</th><th>🚀</th></tr></thead>
+                    <thead><tr><th>Équipe</th><th>Points</th><th>Crédits</th><th>🚀</th><th>🪐</th></tr></thead>
                     <tbody id="leaderboard-body">
-                        <tr><td colspan="4" style="text-align:center;">Chargement...</td></tr>
+                        <tr><td colspan="5" style="text-align:center;">Chargement...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -453,10 +462,11 @@ html_template = """
                     const isUs = team.nom.includes('Sudo Win');
                     if (isUs) tr.className = 'us-row';
                     tr.innerHTML = `
-                        <td><div class="team-name"><div class="team-color-dot" style="background:${team.couleur};"></div>${isUs ? '👉 ' : ''}${team.nom}</div></td>
+                        <td><div class="team-name"><div class="team-color-dot" style="background:${team.couleur};"></div>${team.nom}</div></td>
                         <td style="font-weight:bold; color:white;">${team.points}</td>
                         <td style="color:#f5d033;">💰${team.credits}</td>
                         <td>🚀${team.vaisseaux}</td>
+                        <td style="color:#a970ff;">🪐${team.planetes}</td>
                     `;
                     leaderboardBody.appendChild(tr);
                 });
