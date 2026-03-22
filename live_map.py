@@ -93,9 +93,11 @@ def fetch_data_loop():
                 # IMPORTANT: l'API renvoie TOUJOURS un objet 'planete', même pour l'espace vide.
                 # Les cases vides ont description = "Ce secteur est bien vide"
                 is_real_planet = False
+                type_p = "INCONNU"
                 if planete:
                     desc = planete.get("description", "")
-                    if desc != "Ce secteur est bien vide":
+                    type_p = planete.get("typePlanete") or planete.get("modelePlanete", {}).get("typePlanete", "INCONNU")
+                    if desc != "Ce secteur est bien vide" or type_p == "CHAMPS_ASTEROIDES":
                         is_real_planet = True
                 
                 if is_real_planet:
@@ -113,7 +115,7 @@ def fetch_data_loop():
                     planetes_data[pKey] = {
                         "nom": planete.get("nom", "Planète"), "equipe": proprio_nom, "couleur": coul,
                         "minerai": planete.get("mineraiDisponible", 0), "pv": planete.get("pointDeVie", 0),
-                        "type": planete.get("typePlanete", "INCONNU")
+                        "type": type_p
                     }
                 
                 if vaisseau:
@@ -141,7 +143,8 @@ def fetch_data_loop():
                     vaisseaux_data.append({
                         "id": vaisseau.get("id", vaisseau.get("idVaisseau", vaisseau.get("nom", "V_{}_{}".format(x,y)))),
                         "nom": vaisseau.get("nom", "V"), "equipe": v_nom, "couleur": v_coul,
-                        "x": x, "y": y, "minerai": vaisseau.get("mineraiTransporte", 0)
+                        "x": x, "y": y, "minerai": vaisseau.get("mineraiTransporte", 0),
+                        "pv": vaisseau.get("pointDeVie", 0)
                     })
                     
             latest_data = {
@@ -230,18 +233,13 @@ html_template = """
             border: 1px solid #888;
         }
         
-        /* Astéroïdes : carrés dorés avec animation */
+        /* Astéroïdes : carrés discrets */
         .asteroid { 
-            width: 12px; height: 12px; 
-            position: absolute; top: 2px; left: 2px;
-            background: linear-gradient(135deg, #FFD700, #FFA500); 
-            border: 1px solid #FFE066;
-            border-radius: 3px;
-            animation: pulse-asteroid 2s infinite;
-        }
-        @keyframes pulse-asteroid {
-            0%, 100% { opacity: 0.7; transform: scale(1); }
-            50% { opacity: 1; transform: scale(1.15); }
+            width: 8px; height: 8px; 
+            position: absolute; top: 4px; left: 4px;
+            background-color: #8c8c6d;
+            border: 1px solid #737359;
+            border-radius: 2px;
         }
         
         .ship { 
@@ -319,7 +317,7 @@ html_template = """
         .legend { display: flex; flex-wrap: wrap; gap: 8px; }
         .legend-item { display: flex; align-items: center; gap: 4px; font-size: 12px; }
         .legend-icon { width: 12px; height: 12px; border-radius: 50%; }
-        .legend-icon-asteroid { width: 12px; height: 12px; border-radius: 3px; background: linear-gradient(135deg, #FFD700, #FFA500); border: 1px solid #FFE066; }
+        .legend-icon-asteroid { width: 8px; height: 8px; border-radius: 2px; background-color: #8c8c6d; border: 1px solid #737359; }
         .legend-icon-ship { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid #ccc; }
         .legend-icon-trail { width: 6px; height: 6px; border-radius: 50%; background: #ccc; opacity: 0.8; }
     </style>
@@ -530,7 +528,7 @@ html_template = """
                             const pDiv = document.createElement('div');
                             if (p.type === "CHAMPS_ASTEROIDES") {
                                 pDiv.className = 'asteroid';
-                                ttip = `<strong style="color:#FFD700">⛏️ ${p.nom} [ASTÉROÏDE]</strong><br>Position: (${x}, ${y})<br>Minerai dispo: <b style="color:#FFD700">${p.minerai}</b>`;
+                                ttip = `<strong style="color:#e0e0a8">⛏️ ${p.nom} [ASTÉROÏDES]</strong><br>Position: (${x}, ${y})<br>Minerai dispo: <b style="color:#e0e0a8">${p.minerai}</b>`;
                             } else {
                                 if (p.equipe === "Aucun (Neutre)") {
                                     pDiv.className = 'planet-neutral';
@@ -558,7 +556,7 @@ html_template = """
                         
                         const vHere = vMap[key];
                         if (vHere && vHere.length > 0) {
-                            const vLine = vHere.map(v => `<br>🚀 <b>${v.nom}</b> [<span style="cursor:pointer;background:#21262d;padding:2px 5px;border-radius:3px;border:1px solid #30363d;transition:0.2s;" onclick="navigator.clipboard.writeText('${v.id}'); this.innerText='✓ Copié!'; setTimeout(()=>this.innerText='ID: ${v.id}', 1000);" title="Cliquez pour copier">ID: ${v.id}</span>] (<span style="color:${v.couleur}">${v.equipe}</span>) | Soute: ${v.minerai}`).join('');
+                            const vLine = vHere.map(v => `<br>🚀 <b>${v.nom}</b> [<span style="cursor:pointer;background:#21262d;padding:2px 5px;border-radius:3px;border:1px solid #30363d;transition:0.2s;" onclick="navigator.clipboard.writeText('${v.id}'); this.innerText='✓ Copié!'; setTimeout(()=>this.innerText='ID: ${v.id}', 1000);" title="Cliquez pour copier">ID: ${v.id}</span>] (<span style="color:${v.couleur}">${v.equipe}</span>) | PV: ${v.pv} | Soute: ${v.minerai}`).join('');
                             if(p) ttip += `<hr style="border-color:#30363d"><b>Vaisseaux:</b>${vLine}`;
                             else ttip = `<strong>Position (${x}, ${y})</strong><hr style="border-color:#30363d"><b>Vaisseaux:</b>${vLine}`;
                             
