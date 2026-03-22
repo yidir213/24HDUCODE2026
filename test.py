@@ -3,12 +3,12 @@ import navigation
 import time
 
 # --- CONFIGURATION ---
-VAISSEAU_ID = "84999b37-440d-420c-b294-fbae97b2eb91"
+MON_VAISSEAU_ID = "32b66cd0-c32c-421e-9937-a03123312d98"
 CIBLE_ENNEMI_ID = "cd3d2203-27b0-424f-ae54-daa5aa9806a5"
 
 # Dernières coordonnées connues (0, 32)
-cible_x = 0
-cible_y = 32
+cible_x = 6
+cible_y = 26
 
 token = api.get_token()
 print(f"🎯 BOUNTY HUNTER ACTIVÉ : Traque de la cible {CIBLE_ENNEMI_ID[:8]}... 🎯")
@@ -84,7 +84,7 @@ while True:
             if success:
                 print(f"✅ Déplacement validé par le serveur !")
                 a_bouge = True
-                time.sleep(20)
+                time.sleep(5)
                 break
             else:
                 # 🛑 LE DIAGNOSTIC EST ICI : On affiche la vraie réponse du serveur
