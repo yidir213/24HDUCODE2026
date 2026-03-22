@@ -162,7 +162,7 @@ html_template = """
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Live Monitor Galactique - 24H du Code</title>
+    <title>Live Monitor galactique - 24H du Code</title>
     <style>
         * { box-sizing: border-box; }
         body { background-color: #0b0c10; color: #c5c6c7; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 10px; overflow: hidden; height: 100vh; }
@@ -325,7 +325,7 @@ html_template = """
     </style>
 </head>
 <body>
-    <h1>🚀 Monitor Galactique Live</h1>
+    <h1>🚀 Monitor galactique Live</h1>
     <div id="status">🔴 Initialisation du radar...</div>
     
     <div class="dashboard">
@@ -340,7 +340,7 @@ html_template = """
         <!-- Sidebar -->
         <div class="sidebar">
             <div class="leaderboard">
-                <h2>🏆 Classement Live</h2>
+                <h2>🏆 classement Live</h2>
                 <table>
                     <thead><tr><th>Équipe</th><th>Points</th><th>Crédits</th><th>🚀</th></tr></thead>
                     <tbody id="leaderboard-body">
@@ -349,11 +349,11 @@ html_template = """
                 </table>
             </div>
             <div class="legend-box">
-                <h3>Légende</h3>
+                <h3></h3>
                 <div class="legend" id="legend"></div>
             </div>
             <div class="legend-box" id="info-panel" style="display:none; overflow-wrap: anywhere;">
-                <h3>Secteur Sélectionné</h3>
+                <h3>Secteur sélectionné</h3>
                 <div id="info-content" style="font-size: 13px; color: #c5c6c7; line-height: 1.5;">Cliquez sur une case pour bloquer les infos.</div>
             </div>
         </div>
