@@ -28,7 +28,7 @@ def empty(x,y):
 
 def closest():
     v_x, v_y = BASE_X,BASE_Y
-    dist = 4
+    dist = 6
 
     var = api.get_map(token, f"{v_x-dist},{v_x+dist}",f"{v_y-dist},{v_y+dist}")
     mini = (0,0)
