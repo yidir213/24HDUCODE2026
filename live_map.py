@@ -139,6 +139,7 @@ def fetch_data_loop():
                             v_coul = equipes_dict[v_id]["couleur"]
                         
                     vaisseaux_data.append({
+                        "id": vaisseau.get("id", vaisseau.get("idVaisseau", vaisseau.get("nom", "V_{}_{}".format(x,y)))),
                         "nom": vaisseau.get("nom", "V"), "equipe": v_nom, "couleur": v_coul,
                         "x": x, "y": y, "minerai": vaisseau.get("mineraiTransporte", 0)
                     })
@@ -161,7 +162,7 @@ html_template = """
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Live Monitor Galactique - 24H du Code</title>
+    <title>Live Monitor galactique - 24H du Code</title>
     <style>
         * { box-sizing: border-box; }
         body { background-color: #0b0c10; color: #c5c6c7; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 10px; overflow: hidden; height: 100vh; }
@@ -212,6 +213,7 @@ html_template = """
         }
         .cell { width: 16px; height: 16px; background-color: #161b22; position: relative; cursor: crosshair; }
         .cell:hover { outline: 2px solid #66fcf1; z-index: 5; }
+        .cell.selected { outline: 2px solid #f5d033; z-index: 6; background-color: rgba(245, 208, 51, 0.2); }
         
         /* Planètes colorées par équipe */
         .planet { 
@@ -242,7 +244,6 @@ html_template = """
             50% { opacity: 1; transform: scale(1.15); }
         }
         
-        /* Vaisseaux */
         .ship { 
             position: absolute; top: -3px; left: 1px; 
             width: 0; height: 0; 
@@ -252,6 +253,17 @@ html_template = """
             z-index: 10; pointer-events: none; 
             filter: drop-shadow(0px 1px 3px rgba(255,255,255,0.6)); 
         }
+        
+        /* Traces de déplacement */
+        .trail-dot {
+            position: absolute;
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            top: 5px; left: 5px;
+            pointer-events: none;
+            z-index: 4;
+        }
+
         
         .tooltip { 
             position: fixed; 
@@ -309,10 +321,11 @@ html_template = """
         .legend-icon { width: 12px; height: 12px; border-radius: 50%; }
         .legend-icon-asteroid { width: 12px; height: 12px; border-radius: 3px; background: linear-gradient(135deg, #FFD700, #FFA500); border: 1px solid #FFE066; }
         .legend-icon-ship { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid #ccc; }
+        .legend-icon-trail { width: 6px; height: 6px; border-radius: 50%; background: #ccc; opacity: 0.8; }
     </style>
 </head>
 <body>
-    <h1>🚀 Monitor Galactique Live</h1>
+    <h1>🚀 Monitor galactique Live</h1>
     <div id="status">🔴 Initialisation du radar...</div>
     
     <div class="dashboard">
@@ -327,7 +340,7 @@ html_template = """
         <!-- Sidebar -->
         <div class="sidebar">
             <div class="leaderboard">
-                <h2>🏆 Classement Live</h2>
+                <h2>🏆 classement Live</h2>
                 <table>
                     <thead><tr><th>Équipe</th><th>Points</th><th>Crédits</th><th>🚀</th></tr></thead>
                     <tbody id="leaderboard-body">
@@ -336,8 +349,12 @@ html_template = """
                 </table>
             </div>
             <div class="legend-box">
-                <h3>Légende</h3>
+                <h3></h3>
                 <div class="legend" id="legend"></div>
+            </div>
+            <div class="legend-box" id="info-panel" style="display:none; overflow-wrap: anywhere;">
+                <h3>Secteur sélectionné</h3>
+                <div id="info-content" style="font-size: 13px; color: #c5c6c7; line-height: 1.5;">Cliquez sur une case pour bloquer les infos.</div>
             </div>
         </div>
     </div>
@@ -404,12 +421,23 @@ html_template = """
                     tooltip.style.top = Math.min(e.clientY + 15, window.innerHeight - 150) + 'px';
                 };
                 cell.onmouseout = () => { tooltip.style.display = 'none'; };
+                cell.onclick = (e) => {
+                    if (isDragging) return;
+                    document.getElementById('info-panel').style.display = 'block';
+                    document.getElementById('info-content').innerHTML = cell.dataset.tooltip || `<strong>Vide (${x}, ${y})</strong>`;
+                    document.querySelectorAll('.cell.selected').forEach(c => c.classList.remove('selected'));
+                    cell.classList.add('selected');
+                };
                 
                 grid.appendChild(cell);
                 cells[`${x}-${y}`] = cell;
             }
         }
         
+        const shipTrails = {};
+        const MAX_TRAIL_LENGTH = 12;
+        let lastSelectedKey = null;
+
         // === DATA UPDATE ===
         async function updateMap() {
             try {
@@ -443,6 +471,43 @@ html_template = """
                 legend.innerHTML += `<div class="legend-item"><div class="legend-icon" style="background:#555;"></div><span>Neutre</span></div>`;
                 legend.innerHTML += `<div class="legend-item"><div class="legend-icon-asteroid"></div><span>Astéroïdes</span></div>`;
                 legend.innerHTML += `<div class="legend-item"><div class="legend-icon-ship"></div><span>Vaisseau</span></div>`;
+                legend.innerHTML += `<div class="legend-item"><div class="legend-icon-trail"></div><span>Traces</span></div>`;
+
+                // Update trails
+                const currentShipIds = new Set();
+                for (const v of data.vaisseaux) {
+                    const shipId = v.id || v.nom;
+                    if (!shipId) continue;
+                    currentShipIds.add(shipId);
+                    if (!shipTrails[shipId]) shipTrails[shipId] = [];
+                    const trail = shipTrails[shipId];
+                    const lastPos = trail[trail.length - 1];
+                    if (!lastPos || lastPos.x !== v.x || lastPos.y !== v.y) {
+                        trail.push({x: v.x, y: v.y, color: v.couleur});
+                        if (trail.length > MAX_TRAIL_LENGTH) trail.shift();
+                    }
+                }
+                
+                // Cleanup lost ships
+                for (const shipId in shipTrails) {
+                    if (!currentShipIds.has(shipId) && shipTrails[shipId].length > 0) {
+                        // Slowly fade out lost ship trails by popping
+                        shipTrails[shipId].shift();
+                        if (shipTrails[shipId].length === 0) {
+                            delete shipTrails[shipId];
+                        }
+                    }
+                }
+
+                // Build trail map
+                const trailMap = {};
+                for (const [shipId, trail] of Object.entries(shipTrails)) {
+                    trail.forEach((pos, idx) => {
+                        const k = `${pos.x}-${pos.y}`;
+                        if (!trailMap[k]) trailMap[k] = [];
+                        trailMap[k].push({ color: pos.color, opacity: ((idx + 1) / trail.length) * 0.7 });
+                    });
+                }
 
                 // Vaisseaux map
                 const vMap = {};
@@ -480,9 +545,20 @@ html_template = """
                             cell.appendChild(pDiv);
                         }
                         
+                        const tHere = trailMap[key];
+                        if (tHere) {
+                            tHere.forEach(t => {
+                                const tDiv = document.createElement('div');
+                                tDiv.className = 'trail-dot';
+                                tDiv.style.backgroundColor = t.color;
+                                tDiv.style.opacity = t.opacity;
+                                cell.appendChild(tDiv);
+                            });
+                        }
+                        
                         const vHere = vMap[key];
                         if (vHere && vHere.length > 0) {
-                            const vLine = vHere.map(v => `<br>🚀 <b>${v.nom}</b> (<span style="color:${v.couleur}">${v.equipe}</span>) | Soute: ${v.minerai}`).join('');
+                            const vLine = vHere.map(v => `<br>🚀 <b>${v.nom}</b> [<span style="cursor:pointer;background:#21262d;padding:2px 5px;border-radius:3px;border:1px solid #30363d;transition:0.2s;" onclick="navigator.clipboard.writeText('${v.id}'); this.innerText='✓ Copié!'; setTimeout(()=>this.innerText='ID: ${v.id}', 1000);" title="Cliquez pour copier">ID: ${v.id}</span>] (<span style="color:${v.couleur}">${v.equipe}</span>) | Soute: ${v.minerai}`).join('');
                             if(p) ttip += `<hr style="border-color:#30363d"><b>Vaisseaux:</b>${vLine}`;
                             else ttip = `<strong>Position (${x}, ${y})</strong><hr style="border-color:#30363d"><b>Vaisseaux:</b>${vLine}`;
                             
@@ -493,6 +569,11 @@ html_template = """
                         }
                         
                         cell.dataset.tooltip = ttip;
+                        
+                        // Update panel if this cell is currently selected
+                        if (cell.classList.contains('selected')) {
+                            document.getElementById('info-content').innerHTML = ttip;
+                        }
                     }
                 }
             } catch (err) {
